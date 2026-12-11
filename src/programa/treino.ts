@@ -280,52 +280,6 @@ export type CriterioId = (typeof CRITERIOS_TECNICA)[number]['id'];
 
 export const COMPLEMENTOS: Complemento[] = [
   {
-    id: 'guarda',
-    titulo: 'Montagem da guarda',
-    texto:
-      'Partindo da posição ginástica, girar o pé direito 90–120°, deixá-lo paralelo ao esquerdo e dar meio passo atrás. Mão esquerda na altura dos olhos, cotovelo a 90–120° e 5–7 cm à frente do abdômen; punho direito no queixo; peso igual nas duas pernas. A AIBA dá a mesma guarda com o corpo a cerca de 45°.',
-    fonte: 'OST 30; AIBA 34–35',
-  },
-  {
-    id: 'passo',
-    titulo: 'Passo normal',
-    texto:
-      'Os pés ficam sempre afastados na largura dos ombros, e o quanto um avança o outro acompanha. O pé mais próximo da direção sai primeiro.',
-    fonte: 'OST 30; AIBA 36–39',
-  },
-  {
-    id: 'deslocamentos',
-    titulo: 'Exercícios de deslocamento',
-    texto: '"Nos cantos", "no quadrado" e "em círculo", primeiro em linha e depois em duplas.',
-    fonte: 'OST 31',
-  },
-  {
-    id: 'duas-fileiras',
-    titulo: 'Trabalho em duas fileiras',
-    texto: 'Nº 1 ataca, nº 2 defende e contra-ataca, depois trocam, ambos mantendo a distância.',
-    fonte: 'OST 31–32',
-  },
-  {
-    id: 'progressao',
-    titulo: 'Progressão de cada golpe',
-    texto: 'Cada golpe primeiro parado, depois com passo à frente e atrás, depois com passos laterais. Combinar dois golpes só depois de dominar os dois, parado e em movimento.',
-    fonte: 'AIBA 40–41',
-  },
-  {
-    id: 'defesas',
-    titulo: 'Defesas',
-    texto:
-      'Guarda fechada com os dois braços, aparar com a palma, bloqueio com o braço de trás, bloqueio de cotovelo, bloqueio de ombro, desvio com o braço de trás e passo atrás. A AIBA ensina cada defesa primeiro parado, depois com parceiro, e depois o contra-ataque.',
-    fonte: 'AIBA 56–62, 68',
-  },
-  {
-    id: 'erros',
-    titulo: 'Erros a corrigir',
-    texto:
-      'No golpe: golpear sem girar o corpo; peso do corpo no lado errado; queixo levantado; queixo desprotegido; cabeça inclinada para a frente, para trás ou para o lado; pernas mal posicionadas antes e depois do golpe com passos; punho mal girado; braço voltando baixo ou pelo lado depois do golpe; mão voltando devagar para a guarda. Na defesa: sem contato visual com o adversário; olhos fechados ou boca aberta; defesa cedo ou tarde demais; defesa errada para o golpe; sem proteção contra o golpe seguinte; movimentos largos, baixos ou longos demais; movimento rígido; não voltar à guarda depois da defesa.',
-    fonte: 'AIBA 40, 56',
-  },
-  {
     id: 'explicar',
     titulo: 'Como explicar',
     texto:
@@ -353,20 +307,12 @@ export const complemento = (id: string) => COMPLEMENTOS.find((c) => c.id === id)
 // Só o programa russo é base; o resto é complemento.
 export const ehBase = (fonte: string) => /\bRUS\b/.test(fonte);
 
-// Quais complementos mostrar numa semana: escolhidos pelo app a partir dos
-// termos da própria semana (decisão do app; o conteúdo de cada um tem fonte).
+// Complementos gerais mostrados na semana (as técnicas têm fichas próprias em
+// tecnicas.ts). Quais aparecem é decisão do app, pelos termos da semana.
 export function complementosDaSemana(numero: number): Complemento[] {
   const s = semana(numero);
-  const t = [...s.itens.tecnica].join(' ').toLowerCase();
-  const ids: string[] = [];
-  if (t.includes('guarda')) ids.push('guarda');
-  if (t.includes('passo normal') || t.includes('deslocamento')) ids.push('passo', 'deslocamentos');
-  if (s.itens.dupla.length || s.itens.condicionado) ids.push('duas-fileiras');
-  if (t.includes('ataque')) ids.push('progressao');
-  if (t.includes('defesa')) ids.push('defesas');
-  if (t.includes('ataque') || t.includes('defesa')) ids.push('erros');
+  const ids = ['explicar'];
   if (s.itens.condicionado) ids.push('equipamento');
   if (s.itens.aparelhos) ids.push('maos');
-  ids.push('explicar');
   return ids.map((id) => complemento(id)!).filter(Boolean);
 }

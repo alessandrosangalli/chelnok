@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from 'lucide-react';
+import { BookOpen, ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { bipe, liberarSom, manterTelaAcesa } from '@/aula/sinal';
@@ -8,6 +8,7 @@ import { CARGA_ANO1, DECISOES_DO_TREINO, montarTreino } from '@/programa/treino'
 import type { Bloco, Parte } from '@/programa/types';
 import { distribuicao, minutosPlanejados, proximoTreino } from '@/data/estado';
 import { useStore } from '@/data/store';
+import { ChipsFichas, FolhaFichas } from '@/screens/Ficha';
 import { ir } from '@/router';
 import { Botao, Cartao, Fonte, Tela } from '@/ui';
 
@@ -86,6 +87,7 @@ export function Treino({ param }: { param?: string }) {
                 <p className="text small">
                   {b.como} <Fonte>{b.fonte}</Fonte>
                 </p>
+                {['escola', 'duplas', 'aparelhos'].includes(b.id) && !b.semConteudo ? <ChipsFichas semana={n} /> : null}
                 {b.decisao ? (
                   <p className="decisao">
                     <span className="tag-decisao">Decisão do app</span> {b.decisao}
@@ -161,6 +163,7 @@ function useCronometro(rodando: boolean, zerarEm: unknown) {
 
 function ModoAula({ blocos, semana, aoSair }: { blocos: Bloco[]; semana: number; aoSair: () => void }) {
   const [i, setI] = useState(0);
+  const [fichasAbertas, setFichasAbertas] = useState(false);
   const [rodando, setRodando] = useState(false);
   const bloco = blocos[i]!;
   const { decorrido, zerar } = useCronometro(rodando, i);
@@ -247,7 +250,15 @@ function ModoAula({ blocos, semana, aoSair }: { blocos: Bloco[]; semana: number;
         </p>
       </Cartao>
 
+      {['escola', 'duplas', 'aparelhos'].includes(bloco.id) ? (
+        <Botao tipo="suave" onClick={() => setFichasAbertas(true)}>
+          <BookOpen size={18} /> Fichas técnicas da semana
+        </Botao>
+      ) : null}
+
       {proximo ? <p className="caption">Depois: {proximo.titulo}</p> : null}
+
+      {fichasAbertas ? <FolhaFichas semana={semana} aoFechar={() => setFichasAbertas(false)} /> : null}
 
       <div className="row push-bottom">
         <Botao tipo="suave" disabled={i === 0} onClick={() => irPara(i - 1)}>

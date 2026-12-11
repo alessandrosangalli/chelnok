@@ -10,6 +10,7 @@ O conteúdo deste app (semanas, treinos, blocos, minutos, textos, critérios, re
   - AIBA (complemento): `AIBA-COACHES-MANUAL.pdf`.
   - Programa cubano (complemento): `748504126-Programa-Integral-Boxeo-Cubano.pdf`.
   - Extraia o texto com `pdftotext -layout` e leia a página citada antes de escrever ou mudar qualquer conteúdo.
+  - O PDF do Ostyanov em inglês tem camada de texto ruim em algumas páginas: refaça o OCR da página (`pdftoppm -r 300` + `tesseract -l eng`) e compare as duas leituras antes de traduzir. O original russo é só imagem.
 - **Toda afirmação traz a fonte e a página** (`[RUS 73]`). Página que não foi conferida no PDF não pode ser citada como exata.
 - **Programa russo decide.** OST, AIBA e CUB só entram onde o programa russo não diz nada, sempre com o rótulo "Complemento". Se contradizem o programa russo, vale o programa russo.
 - **Quando for realmente preciso decidir algo que a fonte não fixa** (por exemplo, dividir os minutos da semana entre blocos, a ordem dos blocos, a duração dos rounds), isso tem que aparecer explícito no app como **"Decisão do app"**, com o motivo, e nunca citado como se fosse da fonte. Prefira deixar a decisão ao professor e dizer que a fonte não fixa.

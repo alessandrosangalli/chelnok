@@ -1,7 +1,8 @@
-import { ShieldCheck } from 'lucide-react';
+import { BookOpen, ShieldCheck } from 'lucide-react';
 
 import { SECOES, SEMANAS, semana } from '@/programa/semanas';
 import { CARGA_ANO1, TABELA_12, TEMAS_TEORICOS } from '@/programa/treino';
+import { FICHAS } from '@/programa/tecnicas';
 import { treinosDaSemana } from '@/data/estado';
 import { useStore } from '@/data/store';
 import { ir } from '@/router';
@@ -80,6 +81,15 @@ export function Programa() {
           Dados durante o treino e em aulas teóricas próprias. <Fonte>RUS 89–91</Fonte>
         </p>
       </Cartao>
+
+      <p className="section-label">Fichas técnicas</p>
+      <p className="caption">
+        Como executar, erros, exercícios e tarefas em dupla de cada técnica das semanas 1–18. Complemento de Ostyanov e
+        da AIBA; o programa russo só nomeia as técnicas.
+      </p>
+      {FICHAS.map((f) => (
+        <Linha key={f.id} Icone={BookOpen} titulo={f.titulo} subtitulo={f.noPrograma} onClick={() => ir('tecnica', f.id)} />
+      ))}
 
       <Linha Icone={ShieldCheck} titulo="Segurança e competição" subtitulo="Regras do programa" onClick={() => ir('seguranca')} />
     </Tela>

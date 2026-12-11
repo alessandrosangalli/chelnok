@@ -6,6 +6,7 @@ import { isNative } from '@/platform';
 import { noInicio, rodarVoltar, useRota, voltar, type Nome } from '@/router';
 import { Ajustes } from '@/screens/Ajustes';
 import { Diario, Registro } from '@/screens/Diario';
+import { Ficha } from '@/screens/Ficha';
 import { Inicio } from '@/screens/Inicio';
 import { Programa } from '@/screens/Programa';
 import { Registrar } from '@/screens/Registrar';
@@ -24,6 +25,7 @@ const TELAS: Record<Nome, (p: { param?: string }) => React.JSX.Element> = {
   registrar: Registrar,
   registro: Registro,
   seguranca: Seguranca,
+  tecnica: Ficha,
 };
 
 // Botão voltar do Android: respeita subetapas abertas, volta uma tela; no início, fecha o app.

@@ -1,11 +1,12 @@
-import { Play } from 'lucide-react';
+import { BookOpen, Play } from 'lucide-react';
 
 import { SEMANAS, semana } from '@/programa/semanas';
 import { complementosDaSemana } from '@/programa/treino';
+import { fichasDaSemana } from '@/programa/tecnicas';
 import { irParaSemana, treinosDaSemana } from '@/data/estado';
 import { useStore } from '@/data/store';
 import { ir } from '@/router';
-import { Botao, Cartao, Fonte, RotuloComplemento, Tela } from '@/ui';
+import { Botao, Cartao, Fonte, Linha, RotuloComplemento, Tela } from '@/ui';
 
 export function Semana({ param }: { param?: string }) {
   const { estado, mudar } = useStore();
@@ -21,6 +22,7 @@ export function Semana({ param }: { param?: string }) {
   const atual = estado.semanaAtual === n;
   const feitos = treinosDaSemana(estado, n).length;
   const comps = complementosDaSemana(n);
+  const fichas = fichasDaSemana(n);
 
   return (
     <Tela fluxo titulo={`1º ano · Seção ${s.secao}`}>
@@ -67,9 +69,34 @@ export function Semana({ param }: { param?: string }) {
         </Cartao>
       ) : null}
 
+      {fichas.length > 0 ? (
+        <>
+          <p className="section-label">Técnicas da semana: como executar e treinar</p>
+          {fichas.map((f) => (
+            <Linha
+              key={f.id}
+              Icone={BookOpen}
+              titulo={f.titulo}
+              subtitulo={[
+                f.tarefas ? `${f.tarefas.itens.length} tarefa${f.tarefas.itens.length > 1 ? 's' : ''} em dupla` : null,
+                f.erros.length ? `${f.erros.length} erro${f.erros.length > 1 ? 's' : ''} a corrigir` : null,
+                f.semFonte ? 'fonte incompleta' : null,
+              ]
+                .filter(Boolean)
+                .join(' · ') || 'execução'}
+              onClick={() => ir('tecnica', f.id)}
+            />
+          ))}
+          <p className="caption">
+            <span className="tag-decisao">Decisão do app</span> Quais fichas aparecem em cada semana: o app liga pelos termos
+            da semana. O conteúdo de cada ficha é complemento de Ostyanov e da AIBA, com página.
+          </p>
+        </>
+      ) : null}
+
       {comps.length > 0 ? (
         <>
-          <p className="section-label">Como executar</p>
+          <p className="section-label">Orientações gerais</p>
           {comps.map((c) => {
             return (
               <Cartao key={c.id} plano>
@@ -84,8 +111,7 @@ export function Semana({ param }: { param?: string }) {
             );
           })}
           <p className="caption">
-            O programa russo não descreve a execução; estes trechos vêm das outras fontes e não mudam nenhuma data nem a
-            ordem do programa. Quais aparecem em cada semana é decisão do app, pelos termos da semana.
+            Complementos das outras fontes; não mudam nenhuma data nem a ordem do programa.
           </p>
         </>
       ) : null}

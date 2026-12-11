@@ -18,6 +18,7 @@ Segue o documento "Currículo de boxe: versão com base no programa russo". O **
 - **Treino:** um por dia de treino (4 por semana). Cada bloco usa só o que a semana nomeia no original [RUS 73–75]; os minutos são os da Tabela 12 do 1º ano divididos por 4 (cerca de 67 min), nas partes preparatória, principal e final [RUS 35–36, 60]. A divisão e a ordem dos blocos são decisões do app, marcadas na tela. Testes garantem que cada linha da tabela bate e que a semana 1 não tem golpe nem dupla inventados.
 - **Modo treino:** um bloco por vez, timer com rounds (duração ajustada pelo professor), bipe, vibração e tela sempre acesa.
 - **Registro:** avaliação técnica da turma nos três critérios do programa (clareza na execução dos elementos, ausência de erros, ausência de tensão e rigidez) [RUS 125] e uma anotação. Depois de 4 treinos, o app sugere a próxima semana; a decisão é do professor.
+- **Fichas técnicas:** 21 fichas (guarda, passos, distância, cada reto, duplos, defesas, contra-golpes, duas fileiras, combate condicionado) com como executar, erros, exercícios e as tarefas em dupla numeradas de Ostyanov [OST 30–42, 56–66; AIBA 34–71]. São complemento: o programa russo só nomeia as técnicas. Divergências com o programa russo e o que as fontes não cobrem aparecem na ficha. Cada semana lista as suas fichas, e no modo treino elas abrem por cima sem parar o timer.
 - **Segurança e competição:** regras do programa [RUS 7, 17, 28, 31, 39–41], com equipamento como complemento.
 
 O conteúdo fica em `src/programa/` (`semanas.ts`, `treino.ts`), com a fonte e a página de cada item.
@@ -46,7 +47,7 @@ A assinatura usa uma chave fixa (`android/chelnok-debug.keystore`, a chave de de
 
 | Pasta | Conteúdo |
 | --- | --- |
-| `src/programa/` | programa russo: semanas, treino pela Tabela 12, segurança, teoria, complementos |
+| `src/programa/` | programa russo: semanas, treino pela Tabela 12, segurança, teoria, complementos; `tecnicas.ts` com as fichas técnicas |
 | `src/data/` | estado, regras (semana atual, treinos, avanço), armazenamento e backup |
 | `src/aula/` | timer de rounds e sinais (bipe, vibração, tela acesa) |
 | `src/screens/` | início, programa, semana, treino, registrar, diário, segurança, ajustes |
