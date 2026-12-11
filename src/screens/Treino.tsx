@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { bipe, liberarSom, manterTelaAcesa } from '@/aula/sinal';
 import { formatar, momento, type Momento } from '@/aula/timer';
 import { SEMANAS, semana } from '@/programa/semanas';
-import { CARGA_ANO1, montarTreino } from '@/programa/treino';
+import { CARGA_ANO1, DECISOES_DO_TREINO, montarTreino } from '@/programa/treino';
 import type { Bloco, Parte } from '@/programa/types';
 import { distribuicao, minutosPlanejados, proximoTreino } from '@/data/estado';
 import { useStore } from '@/data/store';
@@ -66,7 +66,7 @@ export function Treino({ param }: { param?: string }) {
           </div>
         ))}
         <p className="caption">
-          Planejado / minutos da semana divididos por 4. <Fonte>RUS 60–61</Fonte> {CARGA_ANO1.texto}.{' '}
+          Neste treino / minutos semanais da linha divididos por 4 (decisão do app). <Fonte>RUS 60</Fonte> {CARGA_ANO1.texto}.{' '}
           <Fonte>{CARGA_ANO1.fonte}</Fonte>
         </p>
       </Cartao>
@@ -77,23 +77,38 @@ export function Treino({ param }: { param?: string }) {
           {blocos
             .filter((b) => b.parte === parte)
             .map((b) => (
-              <Cartao key={b.id}>
+              <Cartao key={b.id} className={b.semConteudo ? 'sem-conteudo' : undefined}>
                 <div className="bloco-head">
                   <span className="bold">{b.titulo}</span>
                   <span className="caption">{duracao(b)}</span>
                 </div>
+                {b.semConteudo ? <span className="tag-sem">A fonte não diz o conteúdo nesta semana</span> : null}
                 <p className="text small">
                   {b.como} <Fonte>{b.fonte}</Fonte>
                 </p>
+                {b.decisao ? (
+                  <p className="decisao">
+                    <span className="tag-decisao">Decisão do app</span> {b.decisao}
+                  </p>
+                ) : null}
               </Cartao>
             ))}
         </section>
       ))}
 
-      <p className="caption">
-        Rounds do timer: ajuste seu em Ajustes ({formatar(estado.timer.trabalho)} + {formatar(estado.timer.descanso)}); o
-        programa não fixa duração de round.
-      </p>
+      <Cartao plano>
+        <p className="section-label">
+          <span className="tag-decisao">Decisão do app</span> O que a fonte não fixa
+        </p>
+        <ul className="lista small">
+          {DECISOES_DO_TREINO.map((d) => (
+            <li key={d}>{d}</li>
+          ))}
+        </ul>
+        <p className="caption">
+          Rounds agora: {formatar(estado.timer.trabalho)} de trabalho e {formatar(estado.timer.descanso)} de intervalo.
+        </p>
+      </Cartao>
 
       <div className="sticky-actions">
         <Botao
@@ -226,6 +241,7 @@ function ModoAula({ blocos, semana, aoSair }: { blocos: Bloco[]; semana: number;
 
       <Cartao>
         <p className="heading">{bloco.titulo}</p>
+        {bloco.semConteudo ? <span className="tag-sem">A fonte não diz o conteúdo nesta semana</span> : null}
         <p className="text">
           {bloco.como} <Fonte>{bloco.fonte}</Fonte>
         </p>

@@ -33,19 +33,28 @@ describe('programa', () => {
     expect(SEMANAS.every((s) => s.secao === 'I')).toBe(true);
   });
 
-  it('semanas "= sem. N" trazem o conteúdo da semana N', () => {
+  it('semanas "= sem. N" trazem o conteúdo da semana N [RUS 74–75]', () => {
+    expect(SEMANAS.filter((s) => s.igualA).map((s) => [s.numero, s.igualA])).toEqual([
+      [8, 4],
+      [9, 5],
+      [12, 3],
+      [15, 13],
+      [16, 7],
+    ]);
     expect(semana(8).tarefa).toBe(semana(4).tarefa);
-    expect(semana(8).repeteDe).toBe(4);
-    expect(semana(15).exercicios).toBe(semana(13).exercicios);
-    expect(semana(16).tarefa).toBe(semana(7).tarefa);
+    expect(semana(15).itens).toEqual(semana(13).itens);
   });
 
-  it('marcos do programa: defesas na sem. 2, passo saltado na 10, condicionado da 11, testes na 1 e na 17', () => {
-    expect(semana(2).tarefa).toMatch(/palma direita e passo atrás/);
-    expect(semana(10).exercicios).toMatch(/passo saltado/);
-    expect(SEMANAS.filter((s) => s.combateCondicionado).map((s) => s.numero)).toEqual([11, 13, 18]);
-    expect(semana(15).combateCondicionado).toBe(true);
-    expect(SEMANAS.filter((s) => s.testes).map((s) => s.numero)).toEqual([1, 17]);
+  it('marcos do original: 1º golpe na sem. 2, passo saltado na 10, condicionado na 11, 13, 15 e 18, testes na 1 e na 17', () => {
+    expect(semana(1).itens.tecnica.join(' ')).not.toMatch(/reto/);
+    expect(semana(2).tarefa).toMatch(/reto de esquerda à cabeça/);
+    expect(semana(10).itens.tecnica.join(' ')).toMatch(/passo saltado/);
+    expect(SEMANAS.map((s) => s.numero).filter((n) => semana(n).itens.condicionado)).toEqual([11, 13, 15, 18]);
+    expect(SEMANAS.map((s) => s.numero).filter((n) => semana(n).itens.testes)).toEqual([1, 17]);
+  });
+
+  it('aparelhos só nas semanas em que o original os nomeia (3, 10, 12, 14)', () => {
+    expect(SEMANAS.map((s) => s.numero).filter((n) => semana(n).itens.aparelhos)).toEqual([3, 10, 12, 14]);
   });
 
   it('toda semana cita o programa russo', () => {
@@ -66,8 +75,27 @@ describe('treino', () => {
     expect(min).toBeLessThanOrEqual(120);
   });
 
-  it('todo bloco cita o programa russo', () => {
-    for (const b of montarTreino(11)) expect(ehBase(b.fonte), b.id).toBe(true);
+  it('todo bloco cita o programa russo e diz o que é decisão do app', () => {
+    for (const s of SEMANAS)
+      for (const b of montarTreino(s.numero)) {
+        expect(ehBase(b.fonte), `${s.numero} ${b.id}`).toBe(true);
+        expect(b.decisao, `${s.numero} ${b.id}`).toBeTruthy();
+      }
+  });
+
+  it('semana 1: nada de golpes nem de dupla inventados', () => {
+    const t = montarTreino(1);
+    const ap = t.find((b) => b.id === 'aparelhos')!;
+    expect(ap.semConteudo).toBe(true);
+    expect(ap.como).toMatch(/Nenhum golpe foi ensinado ainda/);
+    expect(ap.como).not.toMatch(/almofada/);
+    expect(t.find((b) => b.id === 'duplas')!.semConteudo).toBe(true);
+    expect(t.find((b) => b.id === 'escola')!.como).not.toMatch(/basquete|corda|testes/i);
+    expect(t.find((b) => b.id === 'fisica-semana')!.como).toMatch(/basquete/);
+  });
+
+  it('nenhum bloco traz prática de instrutor', () => {
+    for (const s of SEMANAS) for (const b of montarTreino(s.numero)) expect(b.como).not.toMatch(/instrutor/i);
   });
 
   it('semana de combate condicionado avisa a regra de segurança', () => {

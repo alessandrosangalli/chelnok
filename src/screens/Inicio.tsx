@@ -49,7 +49,7 @@ export function Inicio() {
         </Botao>
       </section>
 
-      {s.combateCondicionado ? (
+      {s.itens.condicionado ? (
         <Cartao className="aviso">
           <p className="text small">
             Semana com combate condicionado: só para quem conhece as regras e já domina as defesas básicas e a execução

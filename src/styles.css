@@ -853,3 +853,53 @@ h3 {
 .nowrap {
   white-space: nowrap;
 }
+
+/* ---------- Decisão do app e blocos sem conteúdo na fonte ---------- */
+
+.tag-decisao,
+.tag-sem {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: 1px;
+}
+
+.tag-decisao {
+  background: #ece8ff;
+  color: #5a3fc0;
+}
+
+.tag-sem {
+  align-self: flex-start;
+  background: #fff4dc;
+  color: #9a6700;
+}
+
+.decisao {
+  margin: 0;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.card.sem-conteudo {
+  border-style: dashed;
+  box-shadow: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  .tag-decisao {
+    background: #261f45;
+    color: #b8a8ff;
+  }
+  .tag-sem {
+    background: #2d2412;
+    color: #f2c25c;
+  }
+}

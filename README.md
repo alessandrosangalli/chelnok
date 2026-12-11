@@ -8,16 +8,16 @@ App Android para o professor aplicar o programa-modelo russo de boxe da etapa de
 
 ## Fontes
 
-Segue o documento "Currículo de boxe: versão com base no programa russo". O **programa russo (RUS) decide** duração, carga, ordem dos conteúdos, semanas, testes e regras. Ostyanov (OST), AIBA e o PIPD cubano (CUB) só complementam onde o programa russo não diz nada, sempre com o rótulo "Complemento"; quando contradizem o programa, vale o programa. Nada é inventado: o que o programa não fixa (por exemplo, a duração dos rounds) é ajuste do professor e aparece assim no app.
+Segue o documento "Currículo de boxe: versão com base no programa russo". O **programa russo (RUS) decide** duração, carga, ordem dos conteúdos, semanas, testes e regras. Ostyanov (OST), AIBA e o PIPD cubano (CUB) só complementam onde o programa russo não diz nada, sempre com o rótulo "Complemento"; quando contradizem o programa, vale o programa. Nada é inventado: o conteúdo vem do original russo (`~/Downloads/tpsp-box-enp.pdf`), não de resumos. O que o programa não fixa aparece no app como **Decisão do app**, e onde a Tabela 12 dá minutos mas a semana não diz o conteúdo, o bloco diz isso em vez de preencher. As regras completas para quem mexer no conteúdo estão em [CLAUDE.md](CLAUDE.md).
 
 ## O que o app cobre
 
 1º ano, Seção I (setembro a dezembro): semanas 1 a 18 do plano semanal [RUS 73–80], só golpes retos, com as semanas "= sem. N" repetindo a semana indicada.
 
 - **Semana a semana:** tarefa e exercícios da semana, complementos de execução e avisos (testes de física geral nas sem. 1 e 17; combate condicionado nas sem. 11, 13, 15 e 18).
-- **Treino:** 4 por semana. Cada treino divide os minutos semanais da Tabela 12 do 1º ano por 4 (cerca de 67 min) nas partes preparatória, principal e final [RUS 35–36, 60–61]. Um teste garante que cada linha da tabela bate.
+- **Treino:** um por dia de treino (4 por semana). Cada bloco usa só o que a semana nomeia no original [RUS 73–75]; os minutos são os da Tabela 12 do 1º ano divididos por 4 (cerca de 67 min), nas partes preparatória, principal e final [RUS 35–36, 60]. A divisão e a ordem dos blocos são decisões do app, marcadas na tela. Testes garantem que cada linha da tabela bate e que a semana 1 não tem golpe nem dupla inventados.
 - **Modo treino:** um bloco por vez, timer com rounds (duração ajustada pelo professor), bipe, vibração e tela sempre acesa.
-- **Registro:** avaliação técnica da turma pelo treinador nos três critérios do programa (clareza dos elementos, ausência de erros, ausência de tensão e rigidez) [RUS 125] e uma anotação. Depois de 4 treinos, o app sugere a próxima semana; a decisão é do professor.
+- **Registro:** avaliação técnica da turma nos três critérios do programa (clareza na execução dos elementos, ausência de erros, ausência de tensão e rigidez) [RUS 125] e uma anotação. Depois de 4 treinos, o app sugere a próxima semana; a decisão é do professor.
 - **Segurança e competição:** regras do programa [RUS 7, 17, 28, 31, 39–41], com equipamento como complemento.
 
 O conteúdo fica em `src/programa/` (`semanas.ts`, `treino.ts`), com a fonte e a página de cada item.

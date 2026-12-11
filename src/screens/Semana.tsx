@@ -1,7 +1,7 @@
 import { Play } from 'lucide-react';
 
 import { SEMANAS, semana } from '@/programa/semanas';
-import { complemento } from '@/programa/treino';
+import { complementosDaSemana } from '@/programa/treino';
 import { irParaSemana, treinosDaSemana } from '@/data/estado';
 import { useStore } from '@/data/store';
 import { ir } from '@/router';
@@ -20,6 +20,7 @@ export function Semana({ param }: { param?: string }) {
   const s = semana(n);
   const atual = estado.semanaAtual === n;
   const feitos = treinosDaSemana(estado, n).length;
+  const comps = complementosDaSemana(n);
 
   return (
     <Tela fluxo titulo={`1º ano · Seção ${s.secao}`}>
@@ -39,21 +40,25 @@ export function Semana({ param }: { param?: string }) {
         </p>
         <p className="section-label">Exercícios principais</p>
         <p className="text">{s.exercicios}</p>
-        <p className="caption">
-          Em quase toda semana o programa repete deslocamentos, sombra, aparelhos e trabalho em dupla com luvas.
-        </p>
+        <p className="section-label">Do que a semana nomeia</p>
+        <ul className="lista small">
+          <li>Sombra: {s.itens.sombra ? 'sim' : 'não'}</li>
+          <li>Dupla com luvas: {s.itens.dupla.length ? 'sim' : 'não'}</li>
+          <li>Combate condicionado: {s.itens.condicionado ? 'sim' : 'não'}</li>
+          <li>Aparelhos: {s.itens.aparelhos ? 'sim' : 'não'}</li>
+        </ul>
       </Cartao>
 
-      {s.testes ? (
+      {s.itens.testes ? (
         <Cartao className="aviso">
           <p className="text small">
-            Semana de testes de física geral. As normas do programa são para meninos; o app não registra resultados.{' '}
-            <Fonte>RUS 73–80</Fonte>
+            Semana de testes de controle de física geral. As normas do programa são para meninos; para adultos ele não traz
+            normas, e o app não registra resultados. <Fonte>RUS 127–130</Fonte>
           </p>
         </Cartao>
       ) : null}
 
-      {s.combateCondicionado ? (
+      {s.itens.condicionado ? (
         <Cartao className="aviso">
           <p className="text small">
             Combate condicionado: só para quem conhece as regras e já domina as defesas básicas e a execução correta dos
@@ -62,14 +67,12 @@ export function Semana({ param }: { param?: string }) {
         </Cartao>
       ) : null}
 
-      {s.complementos.length > 0 ? (
+      {comps.length > 0 ? (
         <>
           <p className="section-label">Como executar</p>
-          {s.complementos.map((id) => {
-            const c = complemento(id);
-            if (!c) return null;
+          {comps.map((c) => {
             return (
-              <Cartao key={id} plano>
+              <Cartao key={c.id} plano>
                 <div className="bloco-head">
                   <span className="bold">{c.titulo}</span>
                   <RotuloComplemento />
@@ -80,7 +83,10 @@ export function Semana({ param }: { param?: string }) {
               </Cartao>
             );
           })}
-          <p className="caption">Os complementos não mudam nenhuma data nem a ordem do programa.</p>
+          <p className="caption">
+            O programa russo não descreve a execução; estes trechos vêm das outras fontes e não mudam nenhuma data nem a
+            ordem do programa. Quais aparecem em cada semana é decisão do app, pelos termos da semana.
+          </p>
         </>
       ) : null}
 

@@ -2,8 +2,8 @@ import { semana } from './semanas';
 import type { Bloco, Categoria, Complemento, Regra } from './types';
 
 // ---------------------------------------------------------------------------
-// Volume semanal do 1º ano (Tabela 12) [RUS 60–61]: 4 treinos por semana.
-// Os minutos de cada treino são os da semana divididos por 4.
+// Volume semanal do 1º ano (Tabela 12) [RUS 60–61]: 4 dias de treino por semana.
+// Dividir por 4 treinos é decisão do app (ver DECISOES_DO_TREINO).
 // ---------------------------------------------------------------------------
 
 export const TREINOS_POR_SEMANA = 4;
@@ -18,8 +18,8 @@ export const TABELA_12: { categoria: Categoria; rotulo: string; minSemana: numbe
 ];
 
 export const CARGA_ANO1 = {
-  texto: '4,5 h por semana em 4 treinos; 46 semanas de treino e 6 de plano individual; nenhum treino passa de 2 h',
-  fonte: 'RUS 23, 25, 29',
+  texto: '4,5 h por semana em 4 dias de treino; 52 semanas, 46 de treino; nenhum treino passa de 2 h',
+  fonte: 'RUS 23, 25, 29, 60',
 };
 
 // Rounds: o programa não fixa a duração. Ajuste do professor.
@@ -32,16 +32,125 @@ function comRounds(min: number, t: AjusteTimer) {
 }
 
 // ---------------------------------------------------------------------------
-// O treino de uma semana. Partes da sessão [RUS 35–36]; minutos pela Tabela 12
-// (por treino: gerais 18,5; atléticos 5; preparatórios 11,5; aparelhos 12,5;
-// duplas e combate 11,5; não física 8).
+// O treino de uma semana. A fonte dá: as 3 partes da sessão [RUS 35–36], os
+// minutos semanais de cada linha da Tabela 12 [RUS 60] e o que a semana nomeia
+// [RUS 73–75]. Ela NÃO dá: quantos treinos por dia de treino, os minutos de
+// cada bloco dentro de uma linha, nem a ordem dos blocos na parte principal.
+// Isso é "Decisão do app" e aparece assim na tela.
 // ---------------------------------------------------------------------------
+
+export const DECISOES_DO_TREINO = [
+  'Um treino por dia de treino. O programa fixa 4 dias e 4,5 h por semana; o número de treinos fica "conforme o calendário" [RUS 60].',
+  'Os minutos de cada linha da Tabela 12 divididos por 4 e repartidos entre os blocos. O programa só dá o total semanal de cada linha [RUS 60].',
+  'A ordem dos blocos na parte principal. O programa não fixa [RUS 36].',
+  'A duração dos rounds no timer, ajustada por você em Ajustes. O programa não fixa.',
+];
+
+const lista = (xs: string[]) => xs.join('; ') + '.';
 
 export function montarTreino(numero: number, timer: AjusteTimer = TIMER_PADRAO): Bloco[] {
   const s = semana(numero);
-  const condicionado = s.combateCondicionado
-    ? ' Inclui combate condicionado: só para quem conhece as regras e já domina as defesas básicas e a execução correta dos golpes, sempre de capacete [RUS 39].'
-    : '';
+  const it = s.itens;
+  const fs = s.fonte;
+  const golpeEnsinado = numero >= 2; // o 1º golpe é ensinado na semana 2 [RUS 73]
+
+  const tecnica = it.tecnica.length ? `Técnica da semana: ${lista(it.tecnica)}` : '';
+
+  const escola: Bloco = {
+    id: 'escola',
+    titulo: it.sombra ? 'Escola de boxe e sombra' : 'Escola de boxe',
+    parte: 'principal',
+    categoria: 'fe-preparatorios',
+    min: 11.5,
+    como: `${tecnica} ${it.sombra ? 'A semana nomeia a sombra.' : 'A semana não nomeia a sombra.'} O programa não diz em qual meio (escola de boxe, sombra ou dupla) cada ação é treinada; a escolha é sua.`,
+    fonte: `${fs}; RUS 44`,
+    decisao: '11,5 min = 46 min semanais de exercícios preparatórios especiais ÷ 4.',
+    rounds: comRounds(11.5, timer),
+  };
+
+  const meiosDupla = [...it.dupla, ...(it.condicionado ? [it.condicionado] : [])];
+  const dupla: Bloco = meiosDupla.length
+    ? {
+        id: 'duplas',
+        titulo: it.condicionado ? 'Dupla com luvas e combate condicionado' : 'Dupla com luvas',
+        parte: 'principal',
+        categoria: 'fe-tecnico-tatico',
+        min: 11.5,
+        como: `A semana nomeia: ${lista(meiosDupla)} Tarefa da semana: ${s.tarefa} Só com você presente [RUS 41].${
+          it.condicionado
+            ? ' Combate de treino só para quem conhece as regras e já domina as defesas básicas e a execução correta dos golpes, sempre de capacete [RUS 39].'
+            : ''
+        }`,
+        fonte: `${fs}; RUS 39, 41, 44`,
+        decisao: '11,5 min = 46 min semanais de aperfeiçoamento técnico-tático ÷ 4.',
+        rounds: comRounds(11.5, timer),
+      }
+    : {
+        id: 'duplas',
+        titulo: 'Dupla e combate',
+        parte: 'principal',
+        categoria: 'fe-tecnico-tatico',
+        min: 11.5,
+        como: `A semana ${numero} não nomeia trabalho em dupla nem combate. A Tabela 12 dá 46 min por semana a esta linha, mas o programa não diz o conteúdo nesta semana. Decida você.`,
+        fonte: `${fs}; RUS 60`,
+        semConteudo: true,
+        decisao: '11,5 min = 46 min semanais ÷ 4.',
+      };
+
+  const regrasAparelhos =
+    'Regras do programa para os aparelhos: iniciantes treinam a técnica nos aparelhos sob sua orientação [RUS 39]; a almofada de parede serve sobretudo a iniciantes, para retos parado e com passo à frente [RUS 55–56]; no saco, primeiro golpes isolados, depois dois seguidos, depois séries [RUS 55]; manopla não substitui o trabalho em dupla com luvas [RUS 58–59].';
+  const aparelhos: Bloco = it.aparelhos
+    ? {
+        id: 'aparelhos',
+        titulo: 'Aparelhos',
+        parte: 'principal',
+        categoria: 'fe-aparelhos',
+        min: 12.5,
+        como: `A semana nomeia exercícios nos aparelhos. ${tecnica} ${regrasAparelhos}`,
+        fonte: `${fs}; RUS 39, 55–59`,
+        decisao: '12,5 min = 50 min semanais de aparelhos ÷ 4.',
+        rounds: comRounds(12.5, timer),
+      }
+    : {
+        id: 'aparelhos',
+        titulo: 'Aparelhos',
+        parte: 'principal',
+        categoria: 'fe-aparelhos',
+        min: 12.5,
+        como: `A semana ${numero} não nomeia aparelhos. A Tabela 12 dá 50 min por semana a esta linha, mas o programa não diz o conteúdo nesta semana. ${
+          golpeEnsinado ? `Se usar, ${regrasAparelhos.charAt(0).toLowerCase()}${regrasAparelhos.slice(1)}` : 'Nenhum golpe foi ensinado ainda: o primeiro, o reto de esquerda à cabeça, entra na semana 2 [RUS 73].'
+        }`,
+        fonte: `${fs}; RUS 60`,
+        semConteudo: true,
+        decisao: '12,5 min = 50 min semanais ÷ 4.',
+      };
+
+  const fisicaSemana: Bloco = it.fisicaGeral.length
+    ? {
+        id: 'fisica-semana',
+        titulo: it.testes ? 'Física geral da semana e testes' : 'Física geral da semana',
+        parte: 'principal',
+        categoria: 'fg-gerais',
+        min: 3.5,
+        como: `A semana nomeia: ${lista(it.fisicaGeral)}${
+          it.testes ? ' Os testes de controle do programa são normas para meninos; para adultos ele não traz normas, e o app não registra resultados [RUS 127–130].' : ''
+        }`,
+        fonte: `${fs}; RUS 43–44`,
+        decisao: it.testes
+          ? '3,5 min do total de 74 min semanais de exercícios gerais. O programa não diz quanto tempo os testes levam: se precisar de mais, tire de outro bloco.'
+          : '3,5 min do total de 74 min semanais de exercícios gerais (o resto vai para aquecimento, corda e parte final).',
+      }
+    : {
+        id: 'fisica-semana',
+        titulo: 'Física geral da semana',
+        parte: 'principal',
+        categoria: 'fg-gerais',
+        min: 3.5,
+        como: `A semana ${numero} não nomeia exercícios de física geral além do aquecimento e da corda. O programa não diz o conteúdo destes minutos nesta semana.`,
+        fonte: `${fs}; RUS 60`,
+        semConteudo: true,
+        decisao: '3,5 min do total de 74 min semanais de exercícios gerais.',
+      };
 
   return [
     {
@@ -50,8 +159,9 @@ export function montarTreino(numero: number, timer: AjusteTimer = TIMER_PADRAO):
       parte: 'preparatoria',
       categoria: 'fg-gerais',
       min: 7,
-      como: 'Corrida leve e exercícios para poucos músculos, aumentando: dedos, punhos, cotovelos e ombros; depois tornozelos, joelhos e quadril; depois abdômen e costas; depois exercícios para muitos grupos musculares. Inclua flexibilidade.',
+      como: 'Corrida leve e exercícios gerais, começando por poucos grupos musculares e aumentando: dedos, punhos, cotovelos e ombros; depois tornozelos, joelhos e quadril; depois abdômen e costas; depois exercícios para muitos grupos musculares. Inclua exercícios de flexibilidade. A segunda parte do aquecimento prepara a tarefa da parte principal.',
       fonte: 'RUS 35–36, 97',
+      decisao: '7 min do total de 74 min semanais de exercícios gerais. O programa diz que a duração depende da idade, da etapa e das condições [RUS 36].',
     },
     {
       id: 'corda',
@@ -59,75 +169,24 @@ export function montarTreino(numero: number, timer: AjusteTimer = TIMER_PADRAO):
       parte: 'preparatoria',
       categoria: 'fg-gerais',
       min: 5,
-      como: 'De 5 a 15 min em todo treino.',
-      fonte: 'RUS 43–44, 54',
+      como: `Exercícios com corda: de 5 a 15 min em todo treino [RUS 54].${it.corda ? ' A semana também nomeia a corda.' : ''}`,
+      fonte: 'RUS 43, 54',
+      decisao: '5 min, o mínimo da faixa do programa.',
     },
+    escola,
+    dupla,
+    aparelhos,
+    fisicaSemana,
     {
-      id: 'aquecimento-tarefa',
-      titulo: 'Aquecimento para a tarefa do dia',
-      parte: 'preparatoria',
-      categoria: 'fe-preparatorios',
-      min: 3,
-      como: `A segunda parte do aquecimento prepara a tarefa do dia: ${s.tarefa}`,
-      fonte: 'RUS 35–36',
-    },
-    {
-      id: 'escola',
-      titulo: 'Sombra e escola de boxe',
+      id: 'atleticos',
+      titulo: 'Exercícios atléticos',
       parte: 'principal',
-      categoria: 'fe-preparatorios',
-      min: 8.5,
-      como: `Exercícios da semana: ${s.exercicios}`,
-      fonte: `${s.fonte}; RUS 44–45`,
-      rounds: comRounds(8.5, timer),
-    },
-    {
-      id: 'duplas',
-      titulo: 'Trabalho em dupla com luvas',
-      parte: 'principal',
-      categoria: 'fe-tecnico-tatico',
-      min: 11.5,
-      como: `Tarefa da semana: ${s.tarefa} Só com você presente [RUS 41].${condicionado}`,
-      fonte: `${s.fonte}; RUS 44–45`,
-      rounds: comRounds(11.5, timer),
-    },
-    {
-      id: 'aparelhos',
-      titulo: 'Aparelhos',
-      parte: 'principal',
-      categoria: 'fe-aparelhos',
-      min: 12.5,
-      como: 'Almofada de parede para os retos, parado e com passo à frente. No saco: golpes simples, depois duplos em combinações variadas, por fim séries. Manopla não substitui a dupla com luvas.',
-      fonte: 'RUS 55–59',
-      rounds: comRounds(12.5, timer),
-    },
-    s.testes
-      ? {
-          id: 'atleticos',
-          titulo: 'Testes de física geral',
-          parte: 'principal',
-          categoria: 'fg-atleticos',
-          min: 5,
-          como: 'Semana de testes de física geral. As normas do programa são para meninos; para adultos ele não traz normas. O app não registra resultados.',
-          fonte: 'RUS 73–80, 129–130',
-        }
-      : {
-          id: 'atleticos',
-          titulo: 'Exercícios atléticos',
-          parte: 'principal',
-          categoria: 'fg-atleticos',
-          min: 5,
-          como: 'Peso do corpo, medicine ball ou halteres leves. Exercícios com peso no máximo 1/3 dos sem peso, alternando sem peso → com peso → sem peso.',
-          fonte: 'RUS 43–44, 50, 93',
-        },
-    {
-      id: 'jogo',
-      titulo: 'Jogo',
-      parte: 'principal',
-      categoria: 'fg-gerais',
-      min: 3.5,
-      como: 'Jogo para agilidade: basquete, handebol ou revezamento.',
-      fonte: 'RUS 43–44, 97–98',
+      categoria: 'fg-atleticos',
+      min: 5,
+      como: 'O plano semanal não diz o conteúdo. Meios do programa: exercícios com peso externo ou com o peso do corpo [RUS 44]; com peso, no máximo 1/3 dos exercícios sem peso, alternando sem peso → com peso → sem peso [RUS 50].',
+      fonte: 'RUS 44, 50, 60',
+      semConteudo: true,
+      decisao: '5 min = 20 min semanais de exercícios atléticos ÷ 4.',
     },
     {
       id: 'nao-fisica',
@@ -135,8 +194,11 @@ export function montarTreino(numero: number, timer: AjusteTimer = TIMER_PADRAO):
       parte: 'principal',
       categoria: 'nao-fisica',
       min: 8,
-      como: 'Um tema teórico da lista do programa e a tática da semana. Dê a vez a um aluno de explicar uma ação de ataque ou defesa (prática de instrutor).',
-      fonte: 'RUS 89–91, 105',
+      como: `Teórica, tática ou psicológica [RUS 60]. ${
+        it.psicologica.length ? `A semana nomeia: ${lista(it.psicologica)} ` : ''
+      }O plano semanal não diz o tema teórico; os temas do programa estão na aba Programa [RUS 89–91].`,
+      fonte: `${fs}; RUS 60, 89–91`,
+      decisao: '8 min = 32 min semanais ÷ 4, num bloco só. O programa diz que a teoria é dada durante o treino e em aulas teóricas próprias [RUS 89].',
     },
     {
       id: 'calma',
@@ -144,8 +206,9 @@ export function montarTreino(numero: number, timer: AjusteTimer = TIMER_PADRAO):
       parte: 'final',
       categoria: 'fg-gerais',
       min: 3,
-      como: 'Ritmo calmo e uniforme, com relaxamento e alongamento.',
+      como: 'Recuperar o organismo depois da parte principal: ritmo calmo e uniforme, exercícios de relaxamento e de alongamento.',
       fonte: 'RUS 36',
+      decisao: '3 min do total de 74 min semanais de exercícios gerais.',
     },
   ];
 }
@@ -156,15 +219,15 @@ export function montarTreino(numero: number, timer: AjusteTimer = TIMER_PADRAO):
 
 export const REGRAS_SEGURANCA: Regra[] = [
   { id: 'exame', texto: 'Cada aluno passou pelo exame médico, foi considerado apto e recebeu as instruções de segurança', fonte: 'RUS 39' },
-  { id: 'sala', texto: 'Sala com piso plano e antiderrapante, boa iluminação e ventilação, temperatura ideal de 18 °C', fonte: 'RUS 39' },
+  { id: 'sala', texto: 'Sala com piso plano e não escorregadio, iluminação de pelo menos 20 lux, ventilada, temperatura ideal de 18 °C', fonte: 'RUS 39' },
   { id: 'lotacao', texto: 'No máximo 25 pessoas ao mesmo tempo na sala', fonte: 'RUS 39' },
   { id: 'kit', texto: 'Kit de primeiros socorros na sala, e você e os alunos sabem prestar os primeiros socorros', fonte: 'RUS 39' },
   { id: 'capacete', texto: 'Capacete para todo combate de treino', fonte: 'RUS 39' },
   { id: 'duplas', texto: 'Turma avisada: nada de sparring ou técnica em dupla sem o treinador', fonte: 'RUS 41' },
-  { id: 'objetos', texto: 'Turma avisada: tirar relógios, brincos e objetos dos bolsos', fonte: 'RUS 40' },
-  { id: 'mal-estar', texto: 'Turma avisada: lesão ou mal-estar, parar e avisar o treinador', fonte: 'RUS 41' },
+  { id: 'objetos', texto: 'Turma avisada: tirar relógios, brincos pendentes e objetos dos bolsos', fonte: 'RUS 40' },
+  { id: 'mal-estar', texto: 'Turma avisada: em lesão ou mal-estar, parar e avisar o treinador', fonte: 'RUS 41' },
   { id: 'pesos', texto: 'Kettlebell e outros pesos pesados só na sua presença', fonte: 'RUS 41' },
-  { id: 'suplementos', texto: 'Suplementos e ervas só com autorização médica', fonte: 'RUS 31' },
+  { id: 'suplementos', texto: 'Suplementos alimentares e ervas só com autorização médica', fonte: 'RUS 31' },
   {
     id: 'equipamento',
     texto: 'Protetor bucal, coquilha e bandagens no combate de treino; luvas de 16 oz no sparring',
@@ -184,27 +247,27 @@ export const REGRAS_COMPETICAO = [
 // ---------------------------------------------------------------------------
 
 export const TEMAS_TEORICOS = [
-  'Educação física e esporte',
-  'História do boxe',
-  'Regras e arbitragem, categorias de idade e de peso, pesagem',
-  'Noções de treino e de preparação física, técnica e tática',
-  'Higiene, alimentação, sono e rotina',
+  'Cultura física e esporte; classificação esportiva; história do boxe',
+  'Regras de competição, arbitragem, categorias de idade e de peso, pesagem',
+  'Características gerais da preparação esportiva; treino e recuperação',
+  'Preparação física geral e especial e as qualidades físicas',
+  'Preparação técnica e tática',
+  'Higiene, alimentação, rotina, sono',
   'Prevenção de doenças e lesões; primeiros socorros',
-  'Corpo humano e efeitos do exercício',
-  'Controle médico e autocontrole',
-  'Recuperação',
-  'Doping e hábitos nocivos',
-  'Qualidades morais e volitivas',
-];
+  'Estrutura e funções do corpo; controle médico e autocontrole; recuperação',
+  'Bases fisiológicas do treino',
+  'Qualidades morais e volitivas; regulação da excitação emocional',
+  'Controle antidoping; danos do fumo e do álcool',
+]
 
 // ---------------------------------------------------------------------------
-// Avaliação técnica pelo treinador: clareza dos elementos, ausência de erros e
-// ausência de tensão e rigidez excessivas [RUS 123, 125].
+// Nível técnico: clareza na execução dos elementos, ausência de erros nos
+// elementos e ausência de tensão e rigidez excessivas [RUS 125].
 // ---------------------------------------------------------------------------
 
 export const CRITERIOS_TECNICA = [
-  { id: 'clareza', texto: 'Clareza dos elementos' },
-  { id: 'erros', texto: 'Ausência de erros' },
+  { id: 'clareza', texto: 'Clareza na execução dos elementos' },
+  { id: 'erros', texto: 'Ausência de erros nos elementos' },
   { id: 'tensao', texto: 'Ausência de tensão e rigidez excessivas' },
 ] as const;
 
@@ -285,3 +348,21 @@ export const complemento = (id: string) => COMPLEMENTOS.find((c) => c.id === id)
 
 // Só o programa russo é base; o resto é complemento.
 export const ehBase = (fonte: string) => /\bRUS\b/.test(fonte);
+
+// Quais complementos mostrar numa semana: escolhidos pelo app a partir dos
+// termos da própria semana (decisão do app; o conteúdo de cada um tem fonte).
+export function complementosDaSemana(numero: number): Complemento[] {
+  const s = semana(numero);
+  const t = [...s.itens.tecnica].join(' ').toLowerCase();
+  const ids: string[] = [];
+  if (t.includes('guarda')) ids.push('guarda');
+  if (t.includes('passo normal') || t.includes('deslocamento')) ids.push('passo', 'deslocamentos');
+  if (s.itens.dupla.length || s.itens.condicionado) ids.push('duas-fileiras');
+  if (t.includes('ataque')) ids.push('progressao');
+  if (t.includes('defesa')) ids.push('defesas');
+  if (t.includes('ataque') || t.includes('defesa')) ids.push('erros');
+  if (s.itens.condicionado) ids.push('equipamento');
+  if (s.itens.aparelhos) ids.push('maos');
+  ids.push('explicar');
+  return ids.map((id) => complemento(id)!).filter(Boolean);
+}
