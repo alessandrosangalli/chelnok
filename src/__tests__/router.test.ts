@@ -4,7 +4,7 @@ describe('rotas', () => {
   it('lê nome e parâmetro', () => {
     expect(lerHash('')).toEqual({ nome: 'inicio' });
     expect(lerHash('#/diario')).toEqual({ nome: 'diario' });
-    expect(lerHash('#/aula/m1-guarda')).toEqual({ nome: 'aula', param: 'm1-guarda' });
+    expect(lerHash('#/treino/7')).toEqual({ nome: 'treino', param: '7' });
   });
 
   it('rota desconhecida vai para o início', () => {
@@ -12,7 +12,7 @@ describe('rotas', () => {
   });
 
   it('ida e volta', () => {
-    for (const r of [{ nome: 'modulo', param: 'm2' }, { nome: 'ajustes' }] as const) expect(lerHash(hashDe(r))).toEqual(r);
+    for (const r of [{ nome: 'semana', param: '12' }, { nome: 'ajustes' }] as const) expect(lerHash(hashDe(r))).toEqual(r);
     expect(hashDe({ nome: 'inicio' })).toBe('');
   });
 });

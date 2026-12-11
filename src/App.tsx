@@ -5,23 +5,25 @@ import { StoreProvider } from '@/data/store';
 import { isNative } from '@/platform';
 import { noInicio, rodarVoltar, useRota, voltar, type Nome } from '@/router';
 import { Ajustes } from '@/screens/Ajustes';
-import { Aula } from '@/screens/Aula';
-import { Curriculo } from '@/screens/Curriculo';
 import { Diario, Registro } from '@/screens/Diario';
 import { Inicio } from '@/screens/Inicio';
-import { Modulo } from '@/screens/Modulo';
+import { Programa } from '@/screens/Programa';
 import { Registrar } from '@/screens/Registrar';
+import { Seguranca } from '@/screens/Seguranca';
+import { Semana } from '@/screens/Semana';
+import { Treino } from '@/screens/Treino';
 import { BarraDeAbas } from '@/ui';
 
 const TELAS: Record<Nome, (p: { param?: string }) => React.JSX.Element> = {
   inicio: Inicio,
-  curriculo: Curriculo,
+  programa: Programa,
   diario: Diario,
   ajustes: Ajustes,
-  modulo: Modulo,
-  aula: Aula,
+  semana: Semana,
+  treino: Treino,
   registrar: Registrar,
   registro: Registro,
+  seguranca: Seguranca,
 };
 
 // Botão voltar do Android: respeita subetapas abertas, volta uma tela; no início, fecha o app.

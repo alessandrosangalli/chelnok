@@ -1,24 +1,26 @@
 # Chelnok
 
-App Android para o professor aplicar o currículo de boxe consolidado com adultos iniciantes. A base pedagógica e técnica é a escola russa: o programa-modelo russo da etapa inicial (ordem, semanas, estrutura e proporções da aula) e Ostyanov (detalhe técnico e método). O manual da AIBA e o PIPD cubano entram só como complemento (listas de erros, ficha de avaliação, variações). Só o professor usa. O nome vem de "челнок" (lançadeira), o passo de vaivém.
+App Android para o professor aplicar o programa-modelo russo de boxe da etapa de preparação inicial (Korzhenevsky e Kurguzov, 2021) com adultos iniciantes. Só o professor usa. O nome vem de "челнок" (lançadeira), o passo de vaivém.
 
 - **Stack:** React + Vite dentro do Android com Capacitor, no mesmo padrão do Tidewise. A versão web serve para desenvolvimento e testes.
 - **Dados:** só no aparelho (um JSON no `localStorage` do app). Sem login e sem servidor. Backup manual em Ajustes (exporta para `Documentos/Chelnok`).
 - **Auto-update:** o app consulta o `latest.json` da última versão e instala o APK novo por dentro dele.
 
-## V1
+## Fontes
 
-Módulos 0 a 2 do currículo:
+Segue o documento "Currículo de boxe: versão com base no programa russo". O **programa russo (RUS) decide** duração, carga, ordem dos conteúdos, semanas, testes e regras. Ostyanov (OST), AIBA e o PIPD cubano (CUB) só complementam onde o programa russo não diz nada, sempre com o rótulo "Complemento"; quando contradizem o programa, vale o programa. Nada é inventado: o que o programa não fixa (por exemplo, a duração dos rounds) é ajuste do professor e aparece assim no app.
 
-| Módulo | Conteúdo |
-| --- | --- |
-| 0 | Preparação da turma: exame médico, equipamento, regras de sala |
-| 1 | Guarda, passo plano e distância (4 aulas) |
-| 2 | Retos à cabeça, defesas, contra-ataques, 1-1 e 1-2 (6 aulas) |
+## O que o app cobre
 
-Cada aula segue a ordem do plano semanal do 1º ano russo e tem cerca de 67 min, com as proporções russas do 1º ano (física geral 32–35%, especial 10–14%, técnica e tática 37–46%, teórica 3–4%); um teste garante isso. No modo aula: um bloco por vez, timer de rounds com bipe e vibração, tela sempre acesa. No fim, o professor marca como a turma está em cada critério de passagem (ok, parcial, ainda não) e os erros mais vistos. Quando todos os critérios estão ok, o app sugere avançar de módulo; a decisão é do professor.
+1º ano, Seção I (setembro a dezembro): semanas 1 a 18 do plano semanal [RUS 73–80], só golpes retos, com as semanas "= sem. N" repetindo a semana indicada.
 
-O conteúdo fica em `src/content/curriculo.ts`, com a fonte e a página de cada item. "síntese" marca decisões de desenho do app.
+- **Semana a semana:** tarefa e exercícios da semana, complementos de execução e avisos (testes de física geral nas sem. 1 e 17; combate condicionado nas sem. 11, 13, 15 e 18).
+- **Treino:** 4 por semana. Cada treino divide os minutos semanais da Tabela 12 do 1º ano por 4 (cerca de 67 min) nas partes preparatória, principal e final [RUS 35–36, 60–61]. Um teste garante que cada linha da tabela bate.
+- **Modo treino:** um bloco por vez, timer com rounds (duração ajustada pelo professor), bipe, vibração e tela sempre acesa.
+- **Registro:** avaliação técnica da turma pelo treinador nos três critérios do programa (clareza dos elementos, ausência de erros, ausência de tensão e rigidez) [RUS 125] e uma anotação. Depois de 4 treinos, o app sugere a próxima semana; a decisão é do professor.
+- **Segurança e competição:** regras do programa [RUS 7, 17, 28, 31, 39–41], com equipamento como complemento.
+
+O conteúdo fica em `src/programa/` (`semanas.ts`, `treino.ts`), com a fonte e a página de cada item.
 
 ## Rodar
 
@@ -44,9 +46,9 @@ A assinatura usa uma chave fixa (`android/chelnok-debug.keystore`, a chave de de
 
 | Pasta | Conteúdo |
 | --- | --- |
-| `src/content/` | currículo: módulos, aulas, blocos, critérios, erros |
-| `src/data/` | estado, regras (próxima aula, critérios, avanço), armazenamento e backup |
+| `src/programa/` | programa russo: semanas, treino pela Tabela 12, segurança, teoria, complementos |
+| `src/data/` | estado, regras (semana atual, treinos, avanço), armazenamento e backup |
 | `src/aula/` | timer de rounds e sinais (bipe, vibração, tela acesa) |
-| `src/screens/` | início, currículo, módulo, aula, registrar, diário, ajustes |
+| `src/screens/` | início, programa, semana, treino, registrar, diário, segurança, ajustes |
 | `src/update/` | auto-update do APK |
 | `android/` | projeto Android do Capacitor, com o plugin `ApkInstaller` |

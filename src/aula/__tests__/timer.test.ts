@@ -1,4 +1,4 @@
-import type { Bloco } from '@/content/types';
+import type { Bloco } from '@/programa/types';
 
 import { formatar, momento } from '../timer';
 
@@ -6,12 +6,13 @@ const rounds: Bloco = {
   id: 'r',
   titulo: '',
   parte: 'principal',
-  tipo: 'tecnica',
+  categoria: 'fe-aparelhos',
+  min: 8,
   como: '',
   fonte: 'x',
   rounds: { n: 3, trabalho: 120, descanso: 60 },
 };
-const fixo: Bloco = { id: 'f', titulo: '', parte: 'principal', tipo: 'tecnica', como: '', fonte: 'x', min: 2 };
+const fixo: Bloco = { id: 'f', titulo: '', parte: 'principal', categoria: 'fg-gerais', como: '', fonte: 'x', min: 2 };
 
 describe('momento', () => {
   it('bloco com rounds alterna trabalho e intervalo', () => {

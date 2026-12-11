@@ -3,13 +3,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { bipe, liberarSom, manterTelaAcesa } from '@/aula/sinal';
 import { formatar, momento, type Momento } from '@/aula/timer';
-import { aulaModelo, LEMBRETES_DE_SALA, modulo, VOLUME_RUS } from '@/content/curriculo';
-import type { Bloco, Parte } from '@/content/types';
-import { minutosDaAula, montarAula, proporcoes, segundosDoBloco } from '@/data/estado';
+import { SEMANAS, semana } from '@/programa/semanas';
+import { CARGA_ANO1, montarTreino } from '@/programa/treino';
+import type { Bloco, Parte } from '@/programa/types';
+import { distribuicao, minutosPlanejados, proximoTreino } from '@/data/estado';
+import { useStore } from '@/data/store';
 import { ir } from '@/router';
 import { Botao, Cartao, Fonte, Tela } from '@/ui';
-
-import { minutos } from './formato';
 
 const PARTES: { parte: Parte; titulo: string }[] = [
   { parte: 'preparatoria', titulo: 'Parte preparatória' },
@@ -17,71 +17,58 @@ const PARTES: { parte: Parte; titulo: string }[] = [
   { parte: 'final', titulo: 'Parte final' },
 ];
 
+const fmtMin = (m: number) => `${String(m).replace('.', ',')} min`;
+
 function duracao(b: Bloco): string {
   if (b.rounds) {
     const { n, trabalho, descanso } = b.rounds;
-    return `${n} × ${formatar(trabalho)} · intervalo ${formatar(descanso)}`;
+    return `${fmtMin(b.min)} · ${n} × ${formatar(trabalho)}, intervalo ${formatar(descanso)}`;
   }
-  return minutos(segundosDoBloco(b));
+  return fmtMin(b.min);
 }
 
-export function Aula({ param }: { param?: string }) {
-  const modelo = param ? aulaModelo(param) : undefined;
+export function Treino({ param }: { param?: string }) {
+  const { estado } = useStore();
   const [emAula, setEmAula] = useState(false);
   const sair = useCallback(() => setEmAula(false), []);
+  const n = Number(param);
 
-  if (!modelo) {
+  if (!SEMANAS.some((s) => s.numero === n)) {
     return (
-      <Tela fluxo titulo="Aula">
-        <p className="text">Aula não encontrada.</p>
+      <Tela fluxo titulo="Treino">
+        <p className="text">Semana não encontrada.</p>
       </Tela>
     );
   }
-  const blocos = montarAula(modelo);
-  const m = modulo(modelo.modulo);
+  const s = semana(n);
+  const blocos = montarTreino(n, estado.timer);
+  const numTreino = n === estado.semanaAtual ? proximoTreino(estado) : null;
 
-  if (emAula) return <ModoAula blocos={blocos} modeloId={modelo.id} aoSair={sair} />;
+  if (emAula) return <ModoAula blocos={blocos} semana={n} aoSair={sair} />;
 
   return (
-    <Tela fluxo titulo={`Módulo ${m.numero} · plano da aula`}>
+    <Tela fluxo titulo={`Semana ${n} · treino${numTreino ? ` ${numTreino}` : ''}`}>
       <header className="page-head">
-        <h1 className="title">{modelo.titulo}</h1>
-        <p className="text muted">{modelo.objetivo}</p>
-        <p className="caption">
-          Plano russo do 1º ano: {modelo.semanaRus} · cerca de {minutosDaAula(blocos)} min
+        <p className="eyebrow">
+          1º ano · Seção {s.secao} · cerca de {Math.round(minutosPlanejados(blocos))} min
         </p>
+        <h1 className="title">{s.tarefa}</h1>
       </header>
 
       <Cartao plano>
-        <p className="section-label">Distribuição da aula</p>
-        {proporcoes(blocos).map((p) => (
-          <div key={p.rotulo} className="prop-row">
-            <div className="prop-head">
-              <span className="small">{p.rotulo}</span>
-              <span className="small muted">
-                {Math.round(p.pct)}% <span className="caption">(alvo {p.min}–{p.max}%)</span>
-              </span>
-            </div>
-            <div className="prop-track">
-              <div className="prop-alvo" style={{ left: `${p.min}%`, width: `${p.max - p.min}%` }} />
-              <div className={p.dentro ? 'prop-fill' : 'prop-fill fora'} style={{ width: `${Math.min(100, p.pct)}%` }} />
-            </div>
+        <p className="section-label">Distribuição do treino (Tabela 12)</p>
+        {distribuicao(blocos).map((l) => (
+          <div key={l.categoria} className="crit-row">
+            <span className="small">{l.rotulo}</span>
+            <span className="small bold nowrap">
+              {fmtMin(l.min)} <span className="caption">/ {fmtMin(l.alvo)}</span>
+            </span>
           </div>
         ))}
         <p className="caption">
-          Proporções do 1º ano do programa russo <Fonte>RUS 24–25</Fonte>. {VOLUME_RUS.texto} <Fonte>{VOLUME_RUS.fonte}</Fonte>.
+          Planejado / minutos da semana divididos por 4. <Fonte>RUS 60–61</Fonte> {CARGA_ANO1.texto}.{' '}
+          <Fonte>{CARGA_ANO1.fonte}</Fonte>
         </p>
-      </Cartao>
-
-      <Cartao plano>
-        <p className="section-label">Em toda aula</p>
-        <ul className="lista">
-          {LEMBRETES_DE_SALA.map((l) => (
-            <li key={l.texto}>
-              {l.texto} <Fonte>{l.fonte}</Fonte>
-            </li>
-          ))}
-        </ul>
       </Cartao>
 
       {PARTES.map(({ parte, titulo }) => (
@@ -98,17 +85,15 @@ export function Aula({ param }: { param?: string }) {
                 <p className="text small">
                   {b.como} <Fonte>{b.fonte}</Fonte>
                 </p>
-                {b.dicas ? (
-                  <ul className="lista small muted">
-                    {b.dicas.map((d) => (
-                      <li key={d}>{d}</li>
-                    ))}
-                  </ul>
-                ) : null}
               </Cartao>
             ))}
         </section>
       ))}
+
+      <p className="caption">
+        Rounds do timer: ajuste seu em Ajustes ({formatar(estado.timer.trabalho)} + {formatar(estado.timer.descanso)}); o
+        programa não fixa duração de round.
+      </p>
 
       <div className="sticky-actions">
         <Botao
@@ -116,7 +101,7 @@ export function Aula({ param }: { param?: string }) {
             liberarSom();
             setEmAula(true);
           }}>
-          <Play size={18} /> Começar a aula
+          <Play size={18} /> Começar o treino
         </Botao>
       </div>
     </Tela>
@@ -159,7 +144,7 @@ function useCronometro(rodando: boolean, zerarEm: unknown) {
   return { decorrido, zerar };
 }
 
-function ModoAula({ blocos, modeloId, aoSair }: { blocos: Bloco[]; modeloId: string; aoSair: () => void }) {
+function ModoAula({ blocos, semana, aoSair }: { blocos: Bloco[]; semana: number; aoSair: () => void }) {
   const [i, setI] = useState(0);
   const [rodando, setRodando] = useState(false);
   const bloco = blocos[i]!;
@@ -244,13 +229,6 @@ function ModoAula({ blocos, modeloId, aoSair }: { blocos: Bloco[]; modeloId: str
         <p className="text">
           {bloco.como} <Fonte>{bloco.fonte}</Fonte>
         </p>
-        {bloco.dicas ? (
-          <ul className="dicas">
-            {bloco.dicas.map((d) => (
-              <li key={d}>{d}</li>
-            ))}
-          </ul>
-        ) : null}
       </Cartao>
 
       {proximo ? <p className="caption">Depois: {proximo.titulo}</p> : null}
@@ -260,7 +238,7 @@ function ModoAula({ blocos, modeloId, aoSair }: { blocos: Bloco[]; modeloId: str
           <ChevronLeft size={18} /> Anterior
         </Botao>
         {ultimo ? (
-          <Botao onClick={() => ir('registrar', modeloId, { substituir: true })}>Registrar a aula</Botao>
+          <Botao onClick={() => ir('registrar', String(semana), { substituir: true })}>Registrar o treino</Botao>
         ) : (
           <Botao onClick={() => irPara(i + 1)}>
             Próximo <ChevronRight size={18} />
@@ -268,7 +246,7 @@ function ModoAula({ blocos, modeloId, aoSair }: { blocos: Bloco[]; modeloId: str
         )}
       </div>
       {!ultimo ? (
-        <button type="button" className="inline-link center" onClick={() => ir('registrar', modeloId, { substituir: true })}>
+        <button type="button" className="inline-link center" onClick={() => ir('registrar', String(semana), { substituir: true })}>
           Encerrar e registrar agora
         </button>
       ) : null}

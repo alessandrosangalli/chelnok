@@ -1,146 +1,108 @@
 // Estado do app e regras puras (sem React, sem armazenamento), para testar.
+import { SEMANAS, ULTIMA_SEMANA_NO_APP } from '@/programa/semanas';
 import {
-  CHECKLIST_M0,
-  FINAL,
-  FISICA_GERAL,
-  modulo,
-  MODULOS,
-  PREPARATORIA,
-  PROPORCOES_RUS,
-  proximoModulo,
-} from '@/content/curriculo';
-import type { AulaModelo, Bloco, ModuloId } from '@/content/types';
+  CRITERIOS_TECNICA,
+  REGRAS_SEGURANCA,
+  TABELA_12,
+  TIMER_PADRAO,
+  TREINOS_POR_SEMANA,
+  type AjusteTimer,
+  type CriterioId,
+} from '@/programa/treino';
+import type { Bloco } from '@/programa/types';
 
 export type Avaliacao = 'ok' | 'parcial' | 'nao';
 
-export type AulaRegistrada = {
+export type TreinoRegistrado = {
   id: string;
-  /** data e hora do fim da aula (ISO) */
+  /** data e hora do fim do treino (ISO) */
   data: string;
-  modulo: ModuloId;
-  modeloId: string;
-  /** como a turma está em cada critério do módulo; critério sem marca fica fora */
-  criterios: Record<string, Avaliacao>;
-  erros: string[];
+  semana: number;
+  /** avaliação técnica da turma pelo treinador [RUS 125]; sem marca fica fora */
+  tecnica: Partial<Record<CriterioId, Avaliacao>>;
   nota: string;
 };
 
 export type Estado = {
-  versao: 1;
-  moduloAtual: ModuloId;
-  checklistM0: Record<string, boolean>;
-  aulas: AulaRegistrada[];
-  /** quando cada módulo foi dado como concluído */
-  concluidos: Partial<Record<ModuloId, string>>;
+  versao: 2;
+  semanaAtual: number;
+  treinos: TreinoRegistrado[];
+  seguranca: Record<string, boolean>;
+  timer: AjusteTimer;
 };
 
 export const ESTADO_INICIAL: Estado = {
-  versao: 1,
-  moduloAtual: 'm0',
-  checklistM0: {},
-  aulas: [],
-  concluidos: {},
+  versao: 2,
+  semanaAtual: 1,
+  treinos: [],
+  seguranca: {},
+  timer: TIMER_PADRAO,
 };
 
-// ---------- Aula ----------
+// ---------- Treino ----------
 
 export function segundosDoBloco(b: Bloco): number {
   if (b.rounds) return b.rounds.n * b.rounds.trabalho + (b.rounds.n - 1) * b.rounds.descanso;
-  return (b.min ?? 0) * 60;
+  return b.min * 60;
 }
 
-export function montarAula(modelo: AulaModelo): Bloco[] {
-  return [...PREPARATORIA, ...modelo.principal, FISICA_GERAL, ...FINAL];
-}
+export const minutosPlanejados = (blocos: Bloco[]) => blocos.reduce((s, b) => s + b.min, 0);
 
-export function minutosDaAula(blocos: Bloco[]): number {
-  return Math.round(blocos.reduce((s, b) => s + segundosDoBloco(b), 0) / 60);
-}
-
-// Quanto da aula vai para cada tipo de preparação, comparado ao alvo russo.
-export function proporcoes(blocos: Bloco[]) {
-  const total = blocos.reduce((s, b) => s + segundosDoBloco(b), 0);
-  return PROPORCOES_RUS.map((p) => {
-    const seg = blocos.filter((b) => p.tipos.includes(b.tipo)).reduce((s, b) => s + segundosDoBloco(b), 0);
-    const pct = total ? (seg / total) * 100 : 0;
-    return { ...p, minutos: seg / 60, pct, dentro: Math.round(pct) >= p.min && Math.round(pct) <= p.max };
+// Minutos do treino por linha da Tabela 12, comparados com o alvo por treino.
+export function distribuicao(blocos: Bloco[]) {
+  return TABELA_12.map((l) => {
+    const min = blocos.filter((b) => b.categoria === l.categoria).reduce((s, b) => s + b.min, 0);
+    return { ...l, min, alvo: l.minSemana / TREINOS_POR_SEMANA };
   });
 }
 
-const doModulo = (estado: Estado, id: ModuloId) => estado.aulas.filter((a) => a.modulo === id);
+export const treinosDaSemana = (estado: Estado, semana: number) => estado.treinos.filter((t) => t.semana === semana);
 
-// Próxima aula: a primeira do módulo que ainda não foi dada; com todas dadas,
-// a que foi dada há mais tempo (a revisão empata com as outras).
-export function sugerirProxima(estado: Estado): AulaModelo | null {
-  const aulas = modulo(estado.moduloAtual).aulas;
-  if (aulas.length === 0) return null;
-  const ultimaVez = new Map<string, string>();
-  for (const a of doModulo(estado, estado.moduloAtual)) {
-    const prev = ultimaVez.get(a.modeloId);
-    if (!prev || a.data > prev) ultimaVez.set(a.modeloId, a.data);
-  }
-  const nunca = aulas.find((a) => !ultimaVez.has(a.id));
-  if (nunca) return nunca;
-  return [...aulas].sort((x, y) => ultimaVez.get(x.id)!.localeCompare(ultimaVez.get(y.id)!))[0]!;
+export function proximoTreino(estado: Estado): number {
+  return Math.min(treinosDaSemana(estado, estado.semanaAtual).length + 1, TREINOS_POR_SEMANA);
 }
 
-// ---------- Critérios e avanço ----------
-
-// A marca mais recente de cada critério, nas aulas do módulo.
-export function situacaoCriterios(estado: Estado, id: ModuloId): Record<string, Avaliacao | undefined> {
-  const aulas = [...doModulo(estado, id)].sort((x, y) => x.data.localeCompare(y.data));
-  const out: Record<string, Avaliacao | undefined> = {};
-  for (const c of modulo(id).criterios) out[c.id] = undefined;
-  for (const a of aulas) for (const [c, v] of Object.entries(a.criterios)) if (c in out) out[c] = v;
-  return out;
+// Depois de 4 treinos na semana, o app sugere passar para a próxima.
+export function semanaCompleta(estado: Estado): boolean {
+  return treinosDaSemana(estado, estado.semanaAtual).length >= TREINOS_POR_SEMANA;
 }
 
-export function moduloPronto(estado: Estado, id: ModuloId): boolean {
-  if (id === 'm0') return CHECKLIST_M0.every((i) => estado.checklistM0[i.id]);
-  const s = situacaoCriterios(estado, id);
-  return Object.values(s).every((v) => v === 'ok');
-}
-
-export function errosFrequentes(estado: Estado, id: ModuloId, ultimas = 5): { erro: string; vezes: number }[] {
-  const aulas = [...doModulo(estado, id)].sort((x, y) => y.data.localeCompare(x.data)).slice(0, ultimas);
-  const cont = new Map<string, number>();
-  for (const a of aulas) for (const e of a.erros) cont.set(e, (cont.get(e) ?? 0) + 1);
-  return [...cont.entries()].map(([erro, vezes]) => ({ erro, vezes })).sort((a, b) => b.vezes - a.vezes);
-}
+export const segurancaCompleta = (estado: Estado) =>
+  REGRAS_SEGURANCA.filter((r) => !r.complemento).every((r) => estado.seguranca[r.id]);
 
 // ---------- Mudanças ----------
 
-export function registrarAula(estado: Estado, aula: AulaRegistrada): Estado {
-  return { ...estado, aulas: [...estado.aulas.filter((a) => a.id !== aula.id), aula] };
+export function registrarTreino(estado: Estado, t: TreinoRegistrado): Estado {
+  return { ...estado, treinos: [...estado.treinos.filter((x) => x.id !== t.id), t] };
 }
 
-export function apagarAula(estado: Estado, id: string): Estado {
-  return { ...estado, aulas: estado.aulas.filter((a) => a.id !== id) };
+export function apagarTreino(estado: Estado, id: string): Estado {
+  return { ...estado, treinos: estado.treinos.filter((t) => t.id !== id) };
 }
 
-export function marcarChecklist(estado: Estado, item: string, valor: boolean): Estado {
-  return { ...estado, checklistM0: { ...estado.checklistM0, [item]: valor } };
+export function irParaSemana(estado: Estado, n: number): Estado {
+  if (!SEMANAS.some((s) => s.numero === n)) return estado;
+  return { ...estado, semanaAtual: n };
 }
 
-export function avancarModulo(estado: Estado, agora = new Date()): Estado {
-  const prox = proximoModulo(estado.moduloAtual);
-  if (!prox) return estado;
-  return {
-    ...estado,
-    moduloAtual: prox,
-    concluidos: { ...estado.concluidos, [estado.moduloAtual]: agora.toISOString() },
-  };
+export function avancarSemana(estado: Estado): Estado {
+  return estado.semanaAtual >= ULTIMA_SEMANA_NO_APP ? estado : irParaSemana(estado, estado.semanaAtual + 1);
 }
 
-// O professor pode voltar ou pular de módulo à mão.
-export function escolherModulo(estado: Estado, id: ModuloId): Estado {
-  return { ...estado, moduloAtual: id };
+export function marcarSeguranca(estado: Estado, id: string, valor: boolean): Estado {
+  return { ...estado, seguranca: { ...estado.seguranca, [id]: valor } };
+}
+
+export function ajustarTimer(estado: Estado, timer: AjusteTimer): Estado {
+  return { ...estado, timer };
 }
 
 // ---------- Backup ----------
 
-const IDS = new Set(MODULOS.map((m) => m.id));
 const AVALIACOES = new Set(['ok', 'parcial', 'nao']);
+const CRITERIOS = new Set<string>(CRITERIOS_TECNICA.map((c) => c.id));
+const SEMANAS_VALIDAS = new Set(SEMANAS.map((s) => s.numero));
+const segundos = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v >= 10 && v <= 900;
 
 export function lerBackup(texto: string): Estado | null {
   let d: unknown;
@@ -151,34 +113,20 @@ export function lerBackup(texto: string): Estado | null {
   }
   if (!d || typeof d !== 'object') return null;
   const e = d as Record<string, unknown>;
-  if (e.versao !== 1 || typeof e.moduloAtual !== 'string' || !IDS.has(e.moduloAtual as ModuloId)) return null;
-  if (!Array.isArray(e.aulas) || !e.checklistM0 || typeof e.checklistM0 !== 'object') return null;
-  const aulas: AulaRegistrada[] = [];
-  for (const a of e.aulas as Record<string, unknown>[]) {
-    if (!a || typeof a.id !== 'string' || typeof a.data !== 'string' || typeof a.modeloId !== 'string') return null;
-    if (!IDS.has(a.modulo as ModuloId) || !a.criterios || typeof a.criterios !== 'object') return null;
-    const criterios: Record<string, Avaliacao> = {};
-    for (const [k, v] of Object.entries(a.criterios as Record<string, unknown>)) {
-      if (!AVALIACOES.has(v as string)) return null;
-      criterios[k] = v as Avaliacao;
+  if (e.versao !== 2 || !SEMANAS_VALIDAS.has(e.semanaAtual as number) || !Array.isArray(e.treinos)) return null;
+  const treinos: TreinoRegistrado[] = [];
+  for (const t of e.treinos as Record<string, unknown>[]) {
+    if (!t || typeof t.id !== 'string' || typeof t.data !== 'string' || !SEMANAS_VALIDAS.has(t.semana as number)) return null;
+    const tecnica: Partial<Record<CriterioId, Avaliacao>> = {};
+    for (const [k, v] of Object.entries((t.tecnica as Record<string, unknown>) ?? {})) {
+      if (!CRITERIOS.has(k) || !AVALIACOES.has(v as string)) return null;
+      tecnica[k as CriterioId] = v as Avaliacao;
     }
-    aulas.push({
-      id: a.id,
-      data: a.data,
-      modulo: a.modulo as ModuloId,
-      modeloId: a.modeloId,
-      criterios,
-      erros: Array.isArray(a.erros) ? a.erros.filter((x): x is string => typeof x === 'string') : [],
-      nota: typeof a.nota === 'string' ? a.nota : '',
-    });
+    treinos.push({ id: t.id, data: t.data, semana: t.semana as number, tecnica, nota: typeof t.nota === 'string' ? t.nota : '' });
   }
-  const checklistM0: Record<string, boolean> = {};
-  for (const [k, v] of Object.entries(e.checklistM0 as Record<string, unknown>)) checklistM0[k] = v === true;
-  const concluidos: Partial<Record<ModuloId, string>> = {};
-  if (e.concluidos && typeof e.concluidos === 'object') {
-    for (const [k, v] of Object.entries(e.concluidos as Record<string, unknown>)) {
-      if (IDS.has(k as ModuloId) && typeof v === 'string') concluidos[k as ModuloId] = v;
-    }
-  }
-  return { versao: 1, moduloAtual: e.moduloAtual as ModuloId, checklistM0, aulas, concluidos };
+  const seguranca: Record<string, boolean> = {};
+  for (const [k, v] of Object.entries((e.seguranca as Record<string, unknown>) ?? {})) seguranca[k] = v === true;
+  const tm = e.timer as Record<string, unknown> | undefined;
+  const timer = tm && segundos(tm.trabalho) && segundos(tm.descanso) ? { trabalho: tm.trabalho as number, descanso: tm.descanso as number } : TIMER_PADRAO;
+  return { versao: 2, semanaAtual: e.semanaAtual as number, treinos, seguranca, timer };
 }

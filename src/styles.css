@@ -825,3 +825,31 @@ h3 {
 .prop-fill.fora {
   border-right-color: var(--accent);
 }
+
+.tag-compl {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--ink-3);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.card.aviso {
+  border-color: #d29a1d;
+  background: #fff8e6;
+}
+
+@media (prefers-color-scheme: dark) {
+  .card.aviso {
+    background: #2d2412;
+  }
+}
+
+.nowrap {
+  white-space: nowrap;
+}

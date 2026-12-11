@@ -1,72 +1,67 @@
 import { useState } from 'react';
 
-import { aulaModelo, modulo } from '@/content/curriculo';
-import { registrarAula, situacaoCriterios, type Avaliacao } from '@/data/estado';
+import { SEMANAS, semana } from '@/programa/semanas';
+import { CRITERIOS_TECNICA, type CriterioId } from '@/programa/treino';
+import { registrarTreino, treinosDaSemana, type Avaliacao } from '@/data/estado';
 import { useStore } from '@/data/store';
 import { ir } from '@/router';
-import { Botao, Cartao, Chip, Fonte, Tela } from '@/ui';
+import { Botao, Cartao, Fonte, Tela } from '@/ui';
 
 import { ROTULO } from './formato';
 
 const OPCOES: Avaliacao[] = ['ok', 'parcial', 'nao'];
 
-// Fim da aula: como a turma está em cada critério, os erros vistos e uma nota.
+// Fim do treino: a avaliação técnica da turma pelos critérios do programa e uma nota.
 export function Registrar({ param }: { param?: string }) {
   const { estado, mudar } = useStore();
-  const modelo = param ? aulaModelo(param) : undefined;
-  const [criterios, setCriterios] = useState<Record<string, Avaliacao>>({});
-  const [erros, setErros] = useState<string[]>([]);
+  const n = Number(param);
+  const [tecnica, setTecnica] = useState<Partial<Record<CriterioId, Avaliacao>>>({});
   const [nota, setNota] = useState('');
 
-  if (!modelo) {
+  if (!SEMANAS.some((s) => s.numero === n)) {
     return (
-      <Tela fluxo titulo="Registrar aula">
-        <p className="text">Aula não encontrada.</p>
+      <Tela fluxo titulo="Registrar treino">
+        <p className="text">Semana não encontrada.</p>
       </Tela>
     );
   }
-  const m = modulo(modelo.modulo);
-  const anterior = situacaoCriterios(estado, m.id);
+  const s = semana(n);
+  const numero = treinosDaSemana(estado, n).length + 1;
 
   const salvar = () => {
-    mudar((s) =>
-      registrarAula(s, {
-        id: crypto.randomUUID(),
-        data: new Date().toISOString(),
-        modulo: m.id,
-        modeloId: modelo.id,
-        criterios,
-        erros,
-        nota: nota.trim(),
-      }),
+    mudar((e) =>
+      registrarTreino(e, { id: crypto.randomUUID(), data: new Date().toISOString(), semana: n, tecnica, nota: nota.trim() }),
     );
     ir('inicio', undefined, { substituir: true });
   };
 
   return (
-    <Tela fluxo titulo="Registrar aula">
+    <Tela fluxo titulo="Registrar treino">
       <header className="page-head">
         <p className="eyebrow">
-          Módulo {m.numero} · {modelo.titulo}
+          Semana {n} · treino {numero}
         </p>
-        <h1 className="title">Como a turma foi?</h1>
-        <p className="text small muted">Marque só o que você observou hoje. O que ficar em branco mantém a marca anterior.</p>
+        <h1 className="title">Como a turma executou?</h1>
+        <p className="text small muted">{s.tarefa}</p>
       </header>
 
-      {m.criterios.map((c) => (
+      <p className="text small muted">
+        A técnica é avaliada pelo treinador: clareza dos elementos, ausência de erros e ausência de tensão e rigidez
+        excessivas. <Fonte>RUS 123, 125</Fonte> Marque só o que você observou.
+      </p>
+
+      {CRITERIOS_TECNICA.map((c) => (
         <Cartao key={c.id}>
-          <p className="text">
-            {c.texto} <Fonte>{c.fonte}</Fonte>
-          </p>
+          <p className="text bold">{c.texto}</p>
           <div className="segmented" role="group" aria-label={c.texto}>
             {OPCOES.map((o) => (
               <button
                 key={o}
                 type="button"
                 className={`seg ${o}`}
-                aria-pressed={criterios[c.id] === o}
+                aria-pressed={tecnica[c.id] === o}
                 onClick={() =>
-                  setCriterios((prev) => {
+                  setTecnica((prev) => {
                     const novo = { ...prev };
                     if (novo[c.id] === o) delete novo[c.id];
                     else novo[c.id] = o;
@@ -77,23 +72,8 @@ export function Registrar({ param }: { param?: string }) {
               </button>
             ))}
           </div>
-          {anterior[c.id] ? <p className="caption">Antes: {ROTULO[anterior[c.id]!]}</p> : null}
         </Cartao>
       ))}
-
-      <Cartao>
-        <p className="section-label">Erros que mais apareceram</p>
-        <div className="row">
-          {m.erros.map((e) => (
-            <Chip
-              key={e}
-              rotulo={e}
-              marcado={erros.includes(e)}
-              onClick={() => setErros((p) => (p.includes(e) ? p.filter((x) => x !== e) : [...p, e]))}
-            />
-          ))}
-        </div>
-      </Cartao>
 
       <Cartao>
         <label className="section-label" htmlFor="nota">
@@ -103,13 +83,13 @@ export function Registrar({ param }: { param?: string }) {
           id="nota"
           className="input"
           rows={3}
-          placeholder="O que funcionou, o que mudar, quem precisa de atenção"
+          placeholder="O que funcionou, o que corrigir, quem precisa de atenção"
           value={nota}
           onChange={(e) => setNota(e.target.value)}
         />
       </Cartao>
 
-      <Botao onClick={salvar}>Salvar aula</Botao>
+      <Botao onClick={salvar}>Salvar treino</Botao>
     </Tela>
   );
 }

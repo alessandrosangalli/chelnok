@@ -1,5 +1,6 @@
-import { aulaModelo, modulo } from '@/content/curriculo';
-import { apagarAula } from '@/data/estado';
+import { semana } from '@/programa/semanas';
+import { CRITERIOS_TECNICA } from '@/programa/treino';
+import { apagarTreino } from '@/data/estado';
 import { useStore } from '@/data/store';
 import { ir, voltar } from '@/router';
 import { Botao, Cartao, Linha, Tela } from '@/ui';
@@ -8,19 +9,19 @@ import { dataCurta, dataLonga, ROTULO } from './formato';
 
 export function Diario() {
   const { estado } = useStore();
-  const aulas = [...estado.aulas].sort((a, b) => b.data.localeCompare(a.data));
+  const treinos = [...estado.treinos].sort((a, b) => b.data.localeCompare(a.data));
 
   return (
-    <Tela titulo="Diário" sobretitulo={`${aulas.length} ${aulas.length === 1 ? 'aula' : 'aulas'}`}>
-      {aulas.length === 0 ? (
-        <p className="text muted">As aulas que você registrar aparecem aqui.</p>
+    <Tela titulo="Diário" sobretitulo={`${treinos.length} ${treinos.length === 1 ? 'treino' : 'treinos'}`}>
+      {treinos.length === 0 ? (
+        <p className="text muted">Os treinos que você registrar aparecem aqui.</p>
       ) : (
-        aulas.map((a) => (
+        treinos.map((t) => (
           <Linha
-            key={a.id}
-            titulo={aulaModelo(a.modeloId)?.titulo ?? a.modeloId}
-            subtitulo={`${dataCurta(a.data)} · Módulo ${modulo(a.modulo).numero}${a.nota ? ` · ${a.nota}` : ''}`}
-            onClick={() => ir('registro', a.id)}
+            key={t.id}
+            titulo={`Semana ${t.semana}`}
+            subtitulo={`${dataCurta(t.data)}${t.nota ? ` · ${t.nota}` : ''}`}
+            onClick={() => ir('registro', t.id)}
           />
         ))
       )}
@@ -30,53 +31,42 @@ export function Diario() {
 
 export function Registro({ param }: { param?: string }) {
   const { estado, mudar } = useStore();
-  const a = estado.aulas.find((x) => x.id === param);
-  if (!a) {
+  const t = estado.treinos.find((x) => x.id === param);
+  if (!t) {
     return (
-      <Tela fluxo titulo="Aula">
-        <p className="text">Aula não encontrada.</p>
+      <Tela fluxo titulo="Treino">
+        <p className="text">Treino não encontrado.</p>
       </Tela>
     );
   }
-  const m = modulo(a.modulo);
-  const marcados = m.criterios.filter((c) => a.criterios[c.id]);
+  const marcados = CRITERIOS_TECNICA.filter((c) => t.tecnica[c.id]);
 
   return (
-    <Tela fluxo titulo={`Módulo ${m.numero}`}>
+    <Tela fluxo titulo={`Semana ${t.semana}`}>
       <header className="page-head">
-        <p className="eyebrow">{dataLonga(a.data)}</p>
-        <h1 className="title">{aulaModelo(a.modeloId)?.titulo ?? a.modeloId}</h1>
+        <p className="eyebrow">{dataLonga(t.data)}</p>
+        <h1 className="title">{semana(t.semana).tarefa}</h1>
       </header>
-      {a.nota ? (
+      {t.nota ? (
         <Cartao plano>
-          <p className="text">{a.nota}</p>
+          <p className="text">{t.nota}</p>
         </Cartao>
       ) : null}
       <Cartao>
-        <p className="section-label">Critérios</p>
-        {marcados.length === 0 ? <p className="text small muted">Nenhum critério marcado nesta aula.</p> : null}
+        <p className="section-label">Técnica</p>
+        {marcados.length === 0 ? <p className="text small muted">Nada marcado neste treino.</p> : null}
         {marcados.map((c) => (
           <div key={c.id} className="crit-row">
             <span>{c.texto}</span>
-            <span className={`status ${a.criterios[c.id]}`}>{ROTULO[a.criterios[c.id]!]}</span>
+            <span className={`status ${t.tecnica[c.id]}`}>{ROTULO[t.tecnica[c.id]!]}</span>
           </div>
         ))}
       </Cartao>
-      {a.erros.length > 0 ? (
-        <Cartao>
-          <p className="section-label">Erros vistos</p>
-          <ul className="lista">
-            {a.erros.map((e) => (
-              <li key={e}>{e}</li>
-            ))}
-          </ul>
-        </Cartao>
-      ) : null}
       <Botao
         tipo="perigo"
         onClick={() => {
-          if (!confirm('Apagar o registro desta aula?')) return;
-          mudar((s) => apagarAula(s, a.id));
+          if (!confirm('Apagar o registro deste treino?')) return;
+          mudar((e) => apagarTreino(e, t.id));
           voltar();
         }}>
         Apagar registro

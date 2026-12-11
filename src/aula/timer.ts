@@ -1,4 +1,4 @@
-import type { Bloco } from '@/content/types';
+import type { Bloco } from '@/programa/types';
 
 import { segundosDoBloco } from '@/data/estado';
 

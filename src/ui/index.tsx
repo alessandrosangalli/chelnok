@@ -1,7 +1,7 @@
 import { ArrowLeft, BookOpen, ChevronRight, House, NotebookPen, Settings, type LucideIcon } from 'lucide-react';
 import { useEffect, type ButtonHTMLAttributes, type ReactNode } from 'react';
 
-import { ehBase } from '@/content/curriculo';
+import { ehBase } from '@/programa/treino';
 import { ABAS, ir, registrarVoltar, voltar, type Nome } from '@/router';
 
 // Tela de aba: título grande, sem voltar. Tela de fluxo: barra com voltar.
@@ -45,7 +45,7 @@ export function Tela({
 
 const INFO_ABA: Record<string, { rotulo: string; Icone: LucideIcon }> = {
   inicio: { rotulo: 'Início', Icone: House },
-  curriculo: { rotulo: 'Currículo', Icone: BookOpen },
+  programa: { rotulo: 'Programa', Icone: BookOpen },
   diario: { rotulo: 'Diário', Icone: NotebookPen },
   ajustes: { rotulo: 'Ajustes', Icone: Settings },
 };
@@ -125,14 +125,18 @@ export function Chip({ rotulo, marcado, onClick }: { rotulo: string; marcado: bo
   );
 }
 
-// Fonte de base (escola russa: RUS, OST) em destaque; só complemento em cinza.
+// Fonte com o programa russo em destaque; só complemento em cinza.
 export function Fonte({ children }: { children: string }) {
   const base = ehBase(children);
   return (
-    <span className={base ? 'fonte base' : 'fonte'} title={base ? 'Base: escola russa' : 'Complemento'}>
+    <span className={base ? 'fonte base' : 'fonte'} title={base ? 'Programa russo' : 'Complemento'}>
       [{children}]
     </span>
   );
+}
+
+export function RotuloComplemento() {
+  return <span className="tag-compl">Complemento</span>;
 }
 
 export function Logo({ className = 'logo' }: { className?: string }) {

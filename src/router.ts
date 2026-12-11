@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react';
 
-// Navegação pelo hash da URL (#/modulo/m1): o botão voltar do navegador e o do
+// Navegação pelo hash da URL (#/semana/3): o botão voltar do navegador e o do
 // Android funcionam sem biblioteca de rotas. Cada rota aceita um parâmetro.
-export type Nome = 'inicio' | 'curriculo' | 'diario' | 'ajustes' | 'modulo' | 'aula' | 'registrar' | 'registro';
+export type Nome = 'inicio' | 'programa' | 'diario' | 'ajustes' | 'semana' | 'treino' | 'registrar' | 'registro' | 'seguranca';
 
 export type Rota = { nome: Nome; param?: string };
 
 // Telas da barra de abas. Trocar de aba substitui o histórico (não empilha).
-export const ABAS: Nome[] = ['inicio', 'curriculo', 'diario', 'ajustes'];
+export const ABAS: Nome[] = ['inicio', 'programa', 'diario', 'ajustes'];
 
-const NOMES: Nome[] = ['inicio', 'curriculo', 'diario', 'ajustes', 'modulo', 'aula', 'registrar', 'registro'];
+const NOMES: Nome[] = ['inicio', 'programa', 'diario', 'ajustes', 'semana', 'treino', 'registrar', 'registro', 'seguranca'];
 
 export function lerHash(hash: string): Rota {
   const [nome, param] = hash.replace(/^#\/?/, '').split('/');
