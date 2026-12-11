@@ -1,0 +1,94 @@
+# Gera o APK Android (Capacitor) no GitHub Actions.
+#
+# - Manual (aba Actions → "APK" → Run workflow): APK fica como artefato do run.
+# - Tag `v*` (ex.: v0.1.0): publica o APK e o latest.json como Release no
+#   repositório público da variável RELEASES_REPO (chelnok-releases), usando o
+#   token do secret RELEASES_TOKEN. O app lê o latest.json para se atualizar.
+#
+# O versionCode é o número do run, então cada APK instala por cima do anterior.
+# A assinatura (chave fixa) está em android/app/build.gradle.
+
+name: APK
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - run: npm ci
+
+      - name: Testes e typecheck
+        run: |
+          npm test
+          npm run typecheck
+
+      - name: Definir versão
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then VERSION="${GITHUB_REF_NAME#v}"; else VERSION="$(node -p "require('./package.json').version")-dev.${{ github.run_number }}"; fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Build web e sync com o Android
+        run: |
+          npm run build
+          npx cap sync android
+
+      - name: Compilar APK
+        working-directory: android
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: ${{ env.VERSION }}
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Nomear APK
+        run: |
+          APK="chelnok-$VERSION.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "$APK"
+          echo "APK=$APK" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.APK }}
+          path: ${{ env.APK }}
+
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          REPO: ${{ vars.RELEASES_REPO }}
+          VERSION_CODE: ${{ github.run_number }}
+        run: |
+          APK_URL="https://github.com/$REPO/releases/download/$GITHUB_REF_NAME/$APK"
+          # O checkout traz a tag sem a mensagem: busca o objeto da tag anotada.
+          git fetch --quiet --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+          NOTES=$(git tag -l --format='%(contents:subject)' "$GITHUB_REF_NAME")
+          URL="$APK_URL" NOTES="$NOTES" node -e '
+            const e = process.env;
+            require("fs").writeFileSync("latest.json", JSON.stringify({
+              version: e.VERSION, versionCode: Number(e.VERSION_CODE), apkUrl: e.URL, notes: e.NOTES || undefined }, null, 2));'
+          cat latest.json
+          gh release create "$GITHUB_REF_NAME" "$APK" latest.json --repo "$REPO" --title "Chelnok $VERSION" --notes "${NOTES:-Nova versão}"

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Chelnok</string>
+    <string name="title_activity_main">Chelnok</string>
+    <string name="package_name">com.chelnok.app</string>
+    <string name="custom_url_scheme">com.chelnok.app</string>
+</resources>
