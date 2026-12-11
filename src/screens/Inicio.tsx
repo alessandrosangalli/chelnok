@@ -36,7 +36,7 @@ export function Inicio() {
         {proxima ? (
           <>
             <p>
-              Próxima aula: <strong>{proxima.titulo}</strong> · {minutosDaAula(montarAula(proxima))} min
+              Próxima aula: <strong>{proxima.titulo}</strong> · {proxima.semanaRus} · {minutosDaAula(montarAula(proxima))} min
             </p>
             <Botao className="light" onClick={() => ir('aula', proxima.id)}>
               <Play size={18} /> Ver plano e começar

@@ -76,7 +76,7 @@ export function Modulo({ param }: { param?: string }) {
               <Linha
                 key={a.id}
                 titulo={`${i + 1}. ${a.titulo}`}
-                subtitulo={`${minutosDaAula(montarAula(a))} min · ${vezes === 0 ? 'ainda não dada' : `dada ${vezes}×`}`}
+                subtitulo={`${a.semanaRus} · ${minutosDaAula(montarAula(a))} min · ${vezes === 0 ? 'ainda não dada' : `dada ${vezes}×`}`}
                 onClick={() => ir('aula', a.id)}
               />
             );

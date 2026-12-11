@@ -9,6 +9,7 @@ import {
   minutosDaAula,
   montarAula,
   moduloPronto,
+  proporcoes,
   registrarAula,
   segundosDoBloco,
   situacaoCriterios,
@@ -46,19 +47,29 @@ describe('conteúdo', () => {
         }
   });
 
-  it('aulas ficam entre 60 e 100 minutos', () => {
+  it('aulas ficam perto dos ~67 min do 1º ano russo e abaixo do teto de 2 h', () => {
     for (const m of MODULOS)
       for (const a of m.aulas) {
         const min = minutosDaAula(montarAula(a));
-        expect(min).toBeGreaterThanOrEqual(60);
-        expect(min).toBeLessThanOrEqual(100);
+        expect(min, a.id).toBeGreaterThanOrEqual(60);
+        expect(min, a.id).toBeLessThanOrEqual(75);
       }
+  });
+
+  it('toda aula respeita as proporções russas do 1º ano', () => {
+    for (const m of MODULOS)
+      for (const a of m.aulas)
+        for (const p of proporcoes(montarAula(a))) expect(p.dentro, `${a.id}: ${p.rotulo} ${p.pct.toFixed(1)}%`).toBe(true);
+  });
+
+  it('toda aula tem a semana russa de referência', () => {
+    for (const m of MODULOS) for (const a of m.aulas) expect(a.semanaRus).toMatch(/sem\./);
   });
 });
 
 describe('segundosDoBloco', () => {
   it('rounds somam trabalho e intervalos entre eles', () => {
-    expect(segundosDoBloco({ id: 'x', titulo: '', parte: 'principal', como: '', fonte: 'x', rounds: { n: 3, trabalho: 120, descanso: 60 } })).toBe(480);
+    expect(segundosDoBloco({ id: 'x', titulo: '', parte: 'principal', tipo: 'tecnica', como: '', fonte: 'x', rounds: { n: 3, trabalho: 120, descanso: 60 } })).toBe(480);
   });
 });
 
@@ -70,6 +81,10 @@ describe('sugerirProxima', () => {
   it('pula as já dadas', () => {
     const e = registrarAula(m1, aula({ modeloId: 'm1-guarda', data: '2026-12-01T10:00:00Z' }));
     expect(sugerirProxima(e)?.id).toBe('m1-passo');
+  });
+
+  it('segue a ordem das semanas russas no Módulo 2', () => {
+    expect(modulo('m2').aulas.map((a) => a.semanaRus)).toEqual(['sem. 2', 'sem. 3', 'sem. 4', 'sem. 5', 'sem. 10', 'sem. 11', 'até a sem. 11']);
   });
 
   it('com todas dadas, sugere a dada há mais tempo', () => {

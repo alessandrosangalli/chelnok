@@ -1,6 +1,7 @@
 import { ArrowLeft, BookOpen, ChevronRight, House, NotebookPen, Settings, type LucideIcon } from 'lucide-react';
 import { useEffect, type ButtonHTMLAttributes, type ReactNode } from 'react';
 
+import { ehBase } from '@/content/curriculo';
 import { ABAS, ir, registrarVoltar, voltar, type Nome } from '@/router';
 
 // Tela de aba: título grande, sem voltar. Tela de fluxo: barra com voltar.
@@ -124,8 +125,14 @@ export function Chip({ rotulo, marcado, onClick }: { rotulo: string; marcado: bo
   );
 }
 
+// Fonte de base (escola russa: RUS, OST) em destaque; só complemento em cinza.
 export function Fonte({ children }: { children: string }) {
-  return <span className="fonte">[{children}]</span>;
+  const base = ehBase(children);
+  return (
+    <span className={base ? 'fonte base' : 'fonte'} title={base ? 'Base: escola russa' : 'Complemento'}>
+      [{children}]
+    </span>
+  );
 }
 
 export function Logo({ className = 'logo' }: { className?: string }) {

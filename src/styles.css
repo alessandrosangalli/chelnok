@@ -780,3 +780,48 @@ h3 {
   font-size: 17px;
   font-weight: 600;
 }
+
+/* ---------- Fontes e proporções ---------- */
+
+.fonte.base {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.prop-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.prop-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.prop-track {
+  position: relative;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.prop-alvo {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: color-mix(in srgb, var(--rest) 35%, transparent);
+}
+
+.prop-fill {
+  position: relative;
+  height: 100%;
+  border-right: 3px solid var(--rest);
+  background: color-mix(in srgb, var(--ink-3) 45%, transparent);
+}
+
+.prop-fill.fora {
+  border-right-color: var(--accent);
+}

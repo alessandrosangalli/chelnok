@@ -3,9 +3,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { bipe, liberarSom, manterTelaAcesa } from '@/aula/sinal';
 import { formatar, momento, type Momento } from '@/aula/timer';
-import { aulaModelo, LEMBRETES_DE_SALA, modulo } from '@/content/curriculo';
+import { aulaModelo, LEMBRETES_DE_SALA, modulo, VOLUME_RUS } from '@/content/curriculo';
 import type { Bloco, Parte } from '@/content/types';
-import { minutosDaAula, montarAula, segundosDoBloco } from '@/data/estado';
+import { minutosDaAula, montarAula, proporcoes, segundosDoBloco } from '@/data/estado';
 import { ir } from '@/router';
 import { Botao, Cartao, Fonte, Tela } from '@/ui';
 
@@ -47,8 +47,31 @@ export function Aula({ param }: { param?: string }) {
       <header className="page-head">
         <h1 className="title">{modelo.titulo}</h1>
         <p className="text muted">{modelo.objetivo}</p>
-        <p className="caption">Cerca de {minutosDaAula(blocos)} min</p>
+        <p className="caption">
+          Plano russo do 1º ano: {modelo.semanaRus} · cerca de {minutosDaAula(blocos)} min
+        </p>
       </header>
+
+      <Cartao plano>
+        <p className="section-label">Distribuição da aula</p>
+        {proporcoes(blocos).map((p) => (
+          <div key={p.rotulo} className="prop-row">
+            <div className="prop-head">
+              <span className="small">{p.rotulo}</span>
+              <span className="small muted">
+                {Math.round(p.pct)}% <span className="caption">(alvo {p.min}–{p.max}%)</span>
+              </span>
+            </div>
+            <div className="prop-track">
+              <div className="prop-alvo" style={{ left: `${p.min}%`, width: `${p.max - p.min}%` }} />
+              <div className={p.dentro ? 'prop-fill' : 'prop-fill fora'} style={{ width: `${Math.min(100, p.pct)}%` }} />
+            </div>
+          </div>
+        ))}
+        <p className="caption">
+          Proporções do 1º ano do programa russo <Fonte>RUS 24–25</Fonte>. {VOLUME_RUS.texto} <Fonte>{VOLUME_RUS.fonte}</Fonte>.
+        </p>
+      </Cartao>
 
       <Cartao plano>
         <p className="section-label">Em toda aula</p>

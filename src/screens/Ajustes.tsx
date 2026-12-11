@@ -65,22 +65,31 @@ export function Ajustes() {
       </Cartao>
 
       <Cartao plano>
-        <p className="section-label">Fontes</p>
+        <p className="section-label">Base: escola russa</p>
         <ul className="lista small">
           <li>
-            <b>OST</b> Ostyanov, <i>Teaching and Training Boxers</i> (2020)
+            <span className="fonte base">RUS</span> Korzhenevsky e Kurguzov, programa-modelo russo da etapa inicial
+            (2021). Ordem, semanas, estrutura e proporções da aula
           </li>
           <li>
-            <b>RUS</b> Korzhenevsky e Kurguzov, programa-modelo russo da etapa inicial (2021)
-          </li>
-          <li>
-            <b>CUB</b> Comisión Nacional de Boxeo, <i>PIPD Boxeo</i> (Cuba, 2016)
-          </li>
-          <li>
-            <b>AIBA</b> <i>AIBA Coaches Manual</i> (2010)
+            <span className="fonte base">OST</span> Ostyanov, <i>Teaching and Training Boxers</i> (original russo, 2011).
+            Detalhe técnico e método de ensino
           </li>
         </ul>
-        <p className="caption">Números entre colchetes são as páginas impressas. "síntese" é decisão de desenho do app.</p>
+        <p className="section-label">Complemento</p>
+        <ul className="lista small">
+          <li>
+            <span className="fonte">AIBA</span> <i>AIBA Coaches Manual</i> (2010). Listas de erros e variações
+          </li>
+          <li>
+            <span className="fonte">CUB</span> Comisión Nacional de Boxeo, <i>PIPD Boxeo</i> (Cuba, 2016). Ficha de
+            avaliação e variações
+          </li>
+        </ul>
+        <p className="caption">
+          Números entre colchetes são as páginas impressas. Em vermelho, a base; em cinza, só complemento. "síntese"
+          é decisão de desenho do app.
+        </p>
       </Cartao>
 
       <p className="caption center">Chelnok {isNative ? (versao ?? '') : '(versão web)'}</p>

@@ -6,11 +6,12 @@ const rounds: Bloco = {
   id: 'r',
   titulo: '',
   parte: 'principal',
+  tipo: 'tecnica',
   como: '',
   fonte: 'x',
   rounds: { n: 3, trabalho: 120, descanso: 60 },
 };
-const fixo: Bloco = { id: 'f', titulo: '', parte: 'principal', como: '', fonte: 'x', min: 2 };
+const fixo: Bloco = { id: 'f', titulo: '', parte: 'principal', tipo: 'tecnica', como: '', fonte: 'x', min: 2 };
 
 describe('momento', () => {
   it('bloco com rounds alterna trabalho e intervalo', () => {

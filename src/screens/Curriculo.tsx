@@ -11,7 +11,9 @@ export function Curriculo() {
   return (
     <Tela titulo="Currículo" sobretitulo="Adultos iniciantes">
       <p className="text small muted">
-        O avanço é por domínio, não por calendário. A semana de cada módulo é só referência.
+        Base: escola russa. A ordem e as semanas seguem o plano do 1º ano do programa russo; Ostyanov detalha a
+        técnica. AIBA e o programa cubano entram só como complemento. O avanço é por domínio: a semana é referência,
+        não prazo.
       </p>
       {MODULOS.map((m, i) => {
         const status = estado.concluidos[m.id]

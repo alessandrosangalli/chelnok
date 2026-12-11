@@ -1,11 +1,20 @@
 // Modelo do currículo. O conteúdo vem do "Currículo de boxe consolidado"
-// (Parte A). Cada item traz a fonte entre colchetes, como no documento:
-// OST = Ostyanov, RUS = programa-modelo russo, CUB = PIPD cubano, AIBA = manual
-// da AIBA. "síntese" marca uma decisão de desenho deste app, não de uma fonte.
+// (Parte A). Cada item traz a fonte entre colchetes, como no documento.
+//
+// Base pedagógica e técnica: a escola russa.
+//   RUS = programa-modelo russo da etapa inicial (ordem, semanas, estrutura e
+//         proporções da sessão)
+//   OST = Ostyanov (escola russa/soviética; detalhes de guarda, passo e ensino)
+// Complemento, só onde a base não detalha:
+//   AIBA = manual da AIBA, CUB = PIPD cubano
+// "síntese" marca uma decisão de desenho deste app, não de uma fonte.
 
 export type ModuloId = 'm0' | 'm1' | 'm2';
 
 export type Parte = 'preparatoria' | 'principal' | 'final';
+
+// Tipo de preparação, para comparar a aula com as proporções do programa russo.
+export type Tipo = 'fisica-geral' | 'fisica-especial' | 'tecnica' | 'tatica' | 'teorica' | 'recuperacao';
 
 export type Rounds = {
   n: number;
@@ -20,6 +29,7 @@ export type Bloco = {
   id: string;
   titulo: string;
   parte: Parte;
+  tipo: Tipo;
   min?: number;
   rounds?: Rounds;
   /** como conduzir, em uma ou duas frases */
@@ -34,6 +44,8 @@ export type AulaModelo = {
   id: string;
   modulo: ModuloId;
   titulo: string;
+  /** semana do plano do 1º ano russo em que o conteúdo entra */
+  semanaRus: string;
   objetivo: string;
   /** blocos da parte principal (a preparatória e a final são comuns) */
   principal: Bloco[];

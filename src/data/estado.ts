@@ -1,5 +1,14 @@
 // Estado do app e regras puras (sem React, sem armazenamento), para testar.
-import { CHECKLIST_M0, FINAL, FISICA_GERAL, modulo, MODULOS, PREPARATORIA, proximoModulo } from '@/content/curriculo';
+import {
+  CHECKLIST_M0,
+  FINAL,
+  FISICA_GERAL,
+  modulo,
+  MODULOS,
+  PREPARATORIA,
+  PROPORCOES_RUS,
+  proximoModulo,
+} from '@/content/curriculo';
 import type { AulaModelo, Bloco, ModuloId } from '@/content/types';
 
 export type Avaliacao = 'ok' | 'parcial' | 'nao';
@@ -46,6 +55,16 @@ export function montarAula(modelo: AulaModelo): Bloco[] {
 
 export function minutosDaAula(blocos: Bloco[]): number {
   return Math.round(blocos.reduce((s, b) => s + segundosDoBloco(b), 0) / 60);
+}
+
+// Quanto da aula vai para cada tipo de preparação, comparado ao alvo russo.
+export function proporcoes(blocos: Bloco[]) {
+  const total = blocos.reduce((s, b) => s + segundosDoBloco(b), 0);
+  return PROPORCOES_RUS.map((p) => {
+    const seg = blocos.filter((b) => p.tipos.includes(b.tipo)).reduce((s, b) => s + segundosDoBloco(b), 0);
+    const pct = total ? (seg / total) * 100 : 0;
+    return { ...p, minutos: seg / 60, pct, dentro: Math.round(pct) >= p.min && Math.round(pct) <= p.max };
+  });
 }
 
 const doModulo = (estado: Estado, id: ModuloId) => estado.aulas.filter((a) => a.modulo === id);
