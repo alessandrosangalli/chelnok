@@ -230,7 +230,7 @@ export const REGRAS_SEGURANCA: Regra[] = [
   { id: 'suplementos', texto: 'Suplementos alimentares e ervas só com autorização médica', fonte: 'RUS 31' },
   {
     id: 'equipamento',
-    texto: 'Protetor bucal, coquilha e bandagens no combate de treino; luvas de 16 oz no sparring',
+    texto: 'Protetor bucal, coquilha, capacete e bandagens no combate de treino; luvas maiores (por exemplo, 16 oz) no sparring',
     fonte: 'CUB 69; AIBA 109',
     complemento: true,
   },
@@ -308,38 +308,42 @@ export const COMPLEMENTOS: Complemento[] = [
   {
     id: 'progressao',
     titulo: 'Progressão de cada golpe',
-    texto: 'Parado → com passo à frente → com passo atrás e passos laterais.',
+    texto: 'Cada golpe primeiro parado, depois com passo à frente e atrás, depois com passos laterais. Combinar dois golpes só depois de dominar os dois, parado e em movimento.',
     fonte: 'AIBA 40–41',
   },
   {
     id: 'defesas',
     titulo: 'Defesas',
-    texto: 'Aparar com a palma, desvio, bloqueio de ombro, bloqueio de cotovelo, guarda fechada e passo atrás.',
-    fonte: 'AIBA 57–62, 68',
+    texto:
+      'Guarda fechada com os dois braços, aparar com a palma, bloqueio com o braço de trás, bloqueio de cotovelo, bloqueio de ombro, desvio com o braço de trás e passo atrás. A AIBA ensina cada defesa primeiro parado, depois com parceiro, e depois o contra-ataque.',
+    fonte: 'AIBA 56–62, 68',
   },
   {
     id: 'erros',
     titulo: 'Erros a corrigir',
     texto:
-      'No golpe: não girar o corpo, peso no lado errado, queixo alto, cabeça inclinada, punho mal girado, mão voltando baixa, pelo lado ou devagar. Na defesa: olhos fechados, defender cedo ou tarde demais, movimento rígido, não voltar à guarda.',
+      'No golpe: golpear sem girar o corpo; peso do corpo no lado errado; queixo levantado; queixo desprotegido; cabeça inclinada para a frente, para trás ou para o lado; pernas mal posicionadas antes e depois do golpe com passos; punho mal girado; braço voltando baixo ou pelo lado depois do golpe; mão voltando devagar para a guarda. Na defesa: sem contato visual com o adversário; olhos fechados ou boca aberta; defesa cedo ou tarde demais; defesa errada para o golpe; sem proteção contra o golpe seguinte; movimentos largos, baixos ou longos demais; movimento rígido; não voltar à guarda depois da defesa.',
     fonte: 'AIBA 40, 56',
   },
   {
     id: 'explicar',
     titulo: 'Como explicar',
-    texto: 'Mostrar o gesto inteiro, depois as partes, depois inteiro em modo competitivo; no intervalo de round, menos de 1 minuto de explicação.',
+    texto:
+      'As primeiras aulas em duas fileiras, com comandos claros e explicações curtas. Mostrar o exercício inteiro, depois separá-lo em elementos e fases explicando cada um, depois mostrá-lo inteiro em modo competitivo. No intervalo dos rounds há menos de 1 minuto para explicar e demonstrar; nas aulas introdutórias esse tempo aumenta um pouco.',
     fonte: 'OST 13–14',
   },
   {
     id: 'equipamento',
     titulo: 'Equipamento no combate de treino',
-    texto: 'Além do capacete: protetor bucal, coquilha e bandagens; luvas maiores (por exemplo, 16 oz); parceiro escolhido pelo físico, pelo nível e pelo objetivo.',
+    texto:
+      'Meios de proteção obrigatórios: protetor bucal, coquilha, capacete e bandagens. No sparring, capacete que cubra quase toda a cabeça e o rosto e luvas maiores (por exemplo, 16 oz); parceiro escolhido pelo físico, pelo nível e pelo objetivo do sparring.',
     fonte: 'CUB 69; AIBA 109',
   },
   {
     id: 'maos',
     titulo: 'Cuidado com as mãos',
-    texto: 'Posição do punho desde o início, vendagem correta, aquecer as articulações da mão antes de vendar, fortalecer a mão, água fria no fim.',
+    texto:
+      'Ensinar a posição correta do punho desde o início; vendagem correta; aquecer as articulações das mãos antes de vendar; exercícios para fortalecer os músculos das mãos; mãos na água fria no fim dos treinos e combates.',
     fonte: 'CUB 79',
   },
 ];
