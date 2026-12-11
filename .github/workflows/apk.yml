@@ -1,9 +1,9 @@
 # Gera o APK Android (Capacitor) no GitHub Actions.
 #
 # - Manual (aba Actions → "APK" → Run workflow): APK fica como artefato do run.
-# - Tag `v*` (ex.: v0.1.0): publica o APK e o latest.json como Release no
-#   repositório público da variável RELEASES_REPO (chelnok-releases), usando o
-#   token do secret RELEASES_TOKEN. O app lê o latest.json para se atualizar.
+# - Tag `v*` (ex.: v0.1.0): publica o APK e o latest.json como Release neste
+#   mesmo repositório (público), com o token automático do Actions. O app lê o
+#   latest.json do Release mais recente para se atualizar.
 #
 # O versionCode é o número do run, então cada APK instala por cima do anterior.
 # A assinatura (chave fixa) está em android/app/build.gradle.
@@ -16,7 +16,7 @@ on:
     tags: ['v*']
 
 permissions:
-  contents: read
+  contents: write # criar o Release na tag
 
 concurrency:
   group: apk-${{ github.ref }}
@@ -78,8 +78,8 @@ jobs:
       - name: Release
         if: startsWith(github.ref, 'refs/tags/v')
         env:
-          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
-          REPO: ${{ vars.RELEASES_REPO }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
           VERSION_CODE: ${{ github.run_number }}
         run: |
           APK_URL="https://github.com/$REPO/releases/download/$GITHUB_REF_NAME/$APK"

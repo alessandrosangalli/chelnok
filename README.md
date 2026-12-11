@@ -34,7 +34,7 @@ npm run typecheck
 O APK é gerado no GitHub Actions (`.github/workflows/apk.yml`):
 
 - **Teste:** aba Actions → APK → Run workflow. O APK fica nos artefatos do run.
-- **Versão:** `git tag -a v0.2.0 -m "o que mudou" && git push --tags`. O APK e o `latest.json` são publicados no repositório público `alessandrosangalli/chelnok-releases` (variável `RELEASES_REPO`, token no secret `RELEASES_TOKEN`), e o app instalado oferece a atualização.
+- **Versão:** `git tag -a v0.2.0 -m "o que mudou" && git push --tags`. O APK e o `latest.json` são publicados nos Releases deste repositório, e o app instalado oferece a atualização. A mensagem da tag vira a nota da versão.
 
 A assinatura usa uma chave fixa (`android/chelnok-debug.keystore`, a chave de debug pública do React Native), para cada APK instalar por cima do anterior.
 

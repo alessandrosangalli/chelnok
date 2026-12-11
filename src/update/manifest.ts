@@ -1,8 +1,8 @@
 // Auto-update do APK: o workflow publica, junto de cada APK, um `latest.json`
 // no Release mais recente. O app compara o `versionCode` dele com o instalado.
 
-// Repositório onde ficam os Releases públicos com o APK e o latest.json.
-export const RELEASES_REPO = 'alessandrosangalli/chelnok-releases';
+// Os Releases ficam no próprio repositório (público) do app.
+export const RELEASES_REPO = 'alessandrosangalli/chelnok';
 export const MANIFEST_URL = `https://github.com/${RELEASES_REPO}/releases/latest/download/latest.json`;
 const APK_PREFIX = `https://github.com/${RELEASES_REPO}/releases/download/`;
 
